@@ -80,7 +80,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </>
         ) : null}
 
-        {settings.gaMeasurementId && !settings.gtmContainerId ? (
+        {/*
+          Both load when both are set. They used to be either-or, on the
+          assumption that the GTM container carries the same GA property - but
+          the client's container reports to a different one, and switching the
+          direct tag off would have silently stopped the existing property's
+          data. Separate properties do not double count; put a property in GTM
+          or here, not both.
+        */}
+        {settings.gaMeasurementId ? (
           <>
             <Script
               src={`https://www.googletagmanager.com/gtag/js?id=${settings.gaMeasurementId}`}

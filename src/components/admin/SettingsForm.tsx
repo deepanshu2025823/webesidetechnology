@@ -446,7 +446,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             <FieldWrap label="Google Analytics ID" htmlFor="gaMeasurementId" help="e.g. G-XXXXXXXXXX">
               <input id="gaMeasurementId" name="gaMeasurementId" defaultValue={value("gaMeasurementId")} className={inputClass} />
             </FieldWrap>
-            <FieldWrap label="Google Tag Manager ID" htmlFor="gtmContainerId" help="e.g. GTM-XXXXXXX. Takes priority over the GA ID.">
+            <FieldWrap label="Google Tag Manager ID" htmlFor="gtmContainerId" help="e.g. GTM-XXXXXXX. Loads alongside the GA ID above. If this container already sends to that same GA property, clear the GA ID, or every visit is counted twice.">
               <input id="gtmContainerId" name="gtmContainerId" defaultValue={value("gtmContainerId")} className={inputClass} />
             </FieldWrap>
             <FieldWrap label="Search Console verification" htmlFor="searchConsoleId" className="sm:col-span-2" help="The content value from the HTML meta tag method.">
