@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-import { randomBytes } from "node:crypto";
+import { NextResponse, after } from "next/server";
+import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { answer, greeting, greetingSuggestions, type Suggestion } from "@/lib/chatbot";
@@ -166,35 +166,49 @@ export async function POST(request: Request) {
   }
 
   // ---------------------------------------------------------------- message
-  // The database is half a world from the server, so every round trip costs
-  // a quarter of a second. Everything that does not depend on something else
-  // goes in one round: save the message, bump the session, work out the reply
-  // and read the thread so far. Only the bot's reply is written after.
+  // The database is half a world from the server (Singapore and Boston), so
+  // every round trip costs over a second. The reply comes from answers kept in
+  // memory, the visitor gets it straight away, and both messages are saved to
+  // the database after the response has gone. The widget appends what comes
+  // back rather than replacing the thread, so there is nothing to read first.
   const bot = session.status === "BOT";
-  const [visitor, , reply, earlier] = await Promise.all([
-    prisma.chatMessage.create({ data: { sessionId: session.id, role: "VISITOR", body: input.body } }),
-    prisma.chatSession.update({
-      where: { id: session.id },
-      data: { lastMessageAt: new Date(), unreadForAgent: { increment: 1 } },
-    }),
-    // Once a person is involved the bot stays quiet — two voices in one
-    // thread is worse than a short wait.
-    bot ? answer(input.body) : Promise.resolve(null),
-    prisma.chatMessage.findMany({ where: { sessionId: session.id }, orderBy: { createdAt: "asc" }, take: 100 }),
-  ]);
+  const reply = bot ? await answer(input.body) : null;
 
-  const botMessage = reply
-    ? await prisma.chatMessage.create({ data: { sessionId: session.id, role: "BOT", body: reply.body } })
-    : null;
+  const now = Date.now();
+  const visitor = { id: randomUUID(), role: "VISITOR", body: input.body, createdAt: new Date(now) };
+  // A millisecond later, so the thread always sorts the reply after the question.
+  const botMessage = reply ? { id: randomUUID(), role: "BOT", body: reply.body, createdAt: new Date(now + 1) } : null;
 
-  // The read ran beside the write, so it may or may not include the visitor's
-  // own message; merge by id and keep the thread in order.
-  const byId = new Map(earlier.map((m) => [m.id, m]));
-  for (const m of [visitor, botMessage]) if (m) byId.set(m.id, m);
-  const messages = [...byId.values()].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).slice(-100);
+  after(async () => {
+    try {
+      await prisma.chatMessage.createMany({
+        data: [visitor, ...(botMessage ? [botMessage] : [])].map((m) => ({
+          id: m.id,
+          sessionId: session.id,
+          role: m.role as "VISITOR" | "BOT",
+          body: m.body,
+          createdAt: m.createdAt,
+        })),
+      });
+      await prisma.chatSession.update({
+        where: { id: session.id },
+        data: { lastMessageAt: new Date(now), unreadForAgent: { increment: 1 } },
+      });
+    } catch (error) {
+      console.error("[chat] could not save messages", error);
+    }
+  });
 
   return NextResponse.json({
-    ...serialise(session, messages, reply?.suggestions ?? []),
+    token: session.token,
+    status: session.status,
+    appended: [visitor, ...(botMessage ? [botMessage] : [])].map((m) => ({
+      id: m.id,
+      role: m.role,
+      body: m.body,
+      at: m.createdAt.toISOString(),
+    })),
+    suggestions: reply?.suggestions ?? [],
     // Tells the widget to show the name / contact form.
     askForDetails: Boolean(reply?.handoff),
   });

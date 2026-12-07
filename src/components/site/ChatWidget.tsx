@@ -145,7 +145,12 @@ export function ChatWidget({ siteName }: { siteName: string }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Message not sent");
-      apply(data);
+      // The server answers with just the new messages: the saved copy of what
+      // the visitor typed replaces the one shown on the spot, and the reply
+      // follows it.
+      const appended = (data.appended ?? []) as Message[];
+      setMessages((prev) => [...prev.filter((m) => !m.id.startsWith("local-")), ...appended]);
+      apply({ status: data.status, suggestions: data.suggestions });
       if (data.askForDetails) setAskDetails(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Message not sent.");
