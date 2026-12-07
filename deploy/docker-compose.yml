@@ -5,11 +5,43 @@
 # registry.
 
 services:
+  # The site's database, on the same box since it moved off TiDB Cloud: every
+  # query used to cross from Boston to Singapore. No ports are published - only
+  # the web container reaches it, over the compose network, as host `db`.
+  # Data lives in ./mysql-data; ./migrate-db.sh backup dumps it nightly.
+  db:
+    image: mysql:8.4
+    container_name: sahabindia-db
+    restart: unless-stopped
+    env_file: db.env
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      # Sized for a small site on a VPS shared with another app.
+      - --innodb-buffer-pool-size=256M
+      - --performance-schema=OFF
+      - --max-connections=60
+    volumes:
+      - ./mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   web:
     image: ghcr.io/deepanshu2025823/webesidetechnology:latest
     container_name: sahabindia-web
     restart: unless-stopped
     env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       # 3001, not 3000: this box already runs the JLS Worldwide Next.js app on
       # 127.0.0.1:3000 under jls.service, and binding over it would take that

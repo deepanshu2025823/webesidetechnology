@@ -12,13 +12,25 @@ export function mariaDbConfig(databaseUrl = process.env.DATABASE_URL) {
 
   const url = new URL(databaseUrl);
 
+  // A database on this machine - the `db` service beside the app on the VPS,
+  // or localhost in development - is reached without TLS: the traffic never
+  // leaves the box. Anything else (TiDB Cloud) keeps TLS. `?ssl=false` or
+  // `?ssl=true` on the URL overrides the guess either way.
+  const sslParam = url.searchParams.get("ssl");
+  const local = ["db", "mysql", "localhost", "127.0.0.1"].includes(url.hostname);
+  const useTls = sslParam ? sslParam !== "false" : !local;
+
   return {
     host: url.hostname,
     port: Number(url.port || 3306),
     user: decodeURIComponent(url.username),
     password: decodeURIComponent(url.password),
     database: url.pathname.replace(/^\//, ""),
-    ssl: { minVersion: "TLSv1.2" as const },
+    ...(useTls
+      ? { ssl: { minVersion: "TLSv1.2" as const } }
+      : // MySQL 8's default login sends the password RSA-encrypted when there is
+        // no TLS, and the driver has to be allowed to ask for the key.
+        { allowPublicKeyRetrieval: true }),
     connectionLimit: Number(url.searchParams.get("connection_limit") ?? 5),
     connectTimeout: 30_000,
     initializationTimeout: 30_000,
