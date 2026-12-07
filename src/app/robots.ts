@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { getSettings } from "@/lib/queries";
 import { absoluteUrl } from "@/lib/utils";
 
-export const revalidate = 3600;
+// Built per request from the local database, so it always matches the site.
+export const dynamic = "force-dynamic";
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const settings = await getSettings();

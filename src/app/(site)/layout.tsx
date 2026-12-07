@@ -9,9 +9,10 @@ import { RevealOnScroll } from "@/components/site/RevealOnScroll";
 import { getBranches, getMenu, getPopups, getServiceCategories, getSettings } from "@/lib/queries";
 import { organizationJsonLd } from "@/lib/seo";
 
-// Content is admin-managed, so pages rebuild on a short interval and are
-// revalidated immediately whenever an editor saves.
-export const revalidate = 300;
+// Rendered for each visit. The database sits on the same machine, so a page
+// costs milliseconds of queries, every visitor sees the latest edits, and the
+// build never needs a database - it used to prerender from the remote one.
+export const dynamic = "force-dynamic";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [settings, header, footerServices, footerCompany, legal, jsonLd, popups, branches, categories] = await Promise.all([

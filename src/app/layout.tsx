@@ -27,6 +27,10 @@ const jakarta = localFont({
   weight: "200 800",
 });
 
+// Every page renders per request from the database on the same machine; the
+// build itself never reads a database.
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
   themeColor: "#011460",
   width: "device-width",

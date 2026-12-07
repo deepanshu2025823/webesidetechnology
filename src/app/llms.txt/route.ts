@@ -9,7 +9,8 @@ import { absoluteUrl } from "@/lib/utils";
  * Built from the same published content as the site, so a service, case study
  * or article added in admin appears here without anyone editing a file.
  */
-export const revalidate = 3600;
+// Built per request from the local database, so it always matches the site.
+export const dynamic = "force-dynamic";
 
 const line = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
 const link = (title: string, path: string, note?: string | null) =>

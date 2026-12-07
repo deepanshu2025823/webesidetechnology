@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/utils";
 
-export const revalidate = 3600;
+// Built per request from the local database, so it always matches the site.
+export const dynamic = "force-dynamic";
 
 /** Full XML sitemap built from live CMS content. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
