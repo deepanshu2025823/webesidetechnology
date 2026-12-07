@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { getBranches, getServices, getSettings } from "@/lib/queries";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { BranchesSection } from "@/components/sections/Branches";
+import { mapEmbedSrc } from "@/lib/map-embed";
 import { absoluteUrl } from "@/lib/utils";
 
 export async function generateMetadata() {
@@ -33,6 +34,8 @@ function readTopic(raw: string | string[] | undefined) {
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {
   const topic = readTopic((await searchParams).topic);
   const [settings, services, branches] = await Promise.all([getSettings(), getServices(), getBranches()]);
+  // Any kind of Maps link works here, not only the embed URL Google allows in a frame.
+  const mapSrc = await mapEmbedSrc(settings.mapEmbedUrl, [settings.addressLine, settings.city, settings.country].filter(Boolean).join(", "));
 
   const address = [settings.addressLine, settings.city, settings.state, settings.postalCode, settings.country]
     .filter(Boolean)
@@ -105,10 +108,10 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                 ))}
               </ul>
 
-              {settings.mapEmbedUrl ? (
+              {mapSrc ? (
                 <div className="mt-10 overflow-hidden rounded-2xl border border-navy-900/10">
                   <iframe
-                    src={settings.mapEmbedUrl}
+                    src={mapSrc}
                     title={`${settings.siteName} location`}
                     className="h-64 w-full"
                     loading="lazy"

@@ -131,7 +131,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
               label="Google Maps embed URL"
               htmlFor="mapEmbedUrl"
               className="sm:col-span-2"
-              help="In Google Maps choose Share → Embed a map, then paste only the src URL."
+              help="Paste any Google Maps link: the embed link, a share link, a maps.app.goo.gl link, or the whole embed code. The website turns it into a map."
             >
               <input id="mapEmbedUrl" name="mapEmbedUrl" defaultValue={value("mapEmbedUrl")} className={inputClass} />
             </FieldWrap>
