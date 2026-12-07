@@ -95,6 +95,7 @@ export async function POST(request: Request) {
     }
 
     const token = randomBytes(24).toString("base64url");
+    const [opening, chips] = await Promise.all([greeting(), greetingSuggestions()]);
 
     const session = await prisma.chatSession.create({
       data: {
@@ -103,12 +104,12 @@ export async function POST(request: Request) {
         ipAddress: ip,
         // Greeting and opening chips both come from admin when the team has
         // written their own.
-        messages: { create: { role: "BOT", body: await greeting() } },
+        messages: { create: { role: "BOT", body: opening } },
       },
       include: { messages: true },
     });
 
-    return NextResponse.json(serialise(session, session.messages, await greetingSuggestions()));
+    return NextResponse.json(serialise(session, session.messages, chips));
   }
 
   // The remaining actions all operate on an existing, open conversation.
@@ -165,35 +166,37 @@ export async function POST(request: Request) {
   }
 
   // ---------------------------------------------------------------- message
-  await prisma.chatMessage.create({ data: { sessionId: session.id, role: "VISITOR", body: input.body } });
-  await prisma.chatSession.update({
-    where: { id: session.id },
-    data: { lastMessageAt: new Date(), unreadForAgent: { increment: 1 } },
-  });
+  // The database is half a world from the server, so every round trip costs
+  // a quarter of a second. Everything that does not depend on something else
+  // goes in one round: save the message, bump the session, work out the reply
+  // and read the thread so far. Only the bot's reply is written after.
+  const bot = session.status === "BOT";
+  const [visitor, , reply, earlier] = await Promise.all([
+    prisma.chatMessage.create({ data: { sessionId: session.id, role: "VISITOR", body: input.body } }),
+    prisma.chatSession.update({
+      where: { id: session.id },
+      data: { lastMessageAt: new Date(), unreadForAgent: { increment: 1 } },
+    }),
+    // Once a person is involved the bot stays quiet — two voices in one
+    // thread is worse than a short wait.
+    bot ? answer(input.body) : Promise.resolve(null),
+    prisma.chatMessage.findMany({ where: { sessionId: session.id }, orderBy: { createdAt: "asc" }, take: 100 }),
+  ]);
 
-  let suggestions: Suggestion[] = [];
-  let handoff = false;
+  const botMessage = reply
+    ? await prisma.chatMessage.create({ data: { sessionId: session.id, role: "BOT", body: reply.body } })
+    : null;
 
-  // Once a person is involved the bot stays quiet — two voices in one thread
-  // is worse than a short wait.
-  if (session.status === "BOT") {
-    const reply = await answer(input.body);
-    suggestions = reply.suggestions;
-    handoff = Boolean(reply.handoff);
-
-    await prisma.chatMessage.create({ data: { sessionId: session.id, role: "BOT", body: reply.body } });
-  }
-
-  const messages = await prisma.chatMessage.findMany({
-    where: { sessionId: session.id },
-    orderBy: { createdAt: "asc" },
-    take: 100,
-  });
+  // The read ran beside the write, so it may or may not include the visitor's
+  // own message; merge by id and keep the thread in order.
+  const byId = new Map(earlier.map((m) => [m.id, m]));
+  for (const m of [visitor, botMessage]) if (m) byId.set(m.id, m);
+  const messages = [...byId.values()].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).slice(-100);
 
   return NextResponse.json({
-    ...serialise(session, messages, suggestions),
+    ...serialise(session, messages, reply?.suggestions ?? []),
     // Tells the widget to show the name / contact form.
-    askForDetails: handoff,
+    askForDetails: Boolean(reply?.handoff),
   });
 }
 

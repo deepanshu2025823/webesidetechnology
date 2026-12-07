@@ -1,6 +1,28 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { getSettings } from "@/lib/queries";
+import { getSettings as loadSettings } from "@/lib/queries";
+
+/**
+ * Every chat reply used to read its answers, settings and lists fresh from the
+ * database. The database is in Singapore and the server in Boston, so each of
+ * those reads cost a quarter of a second or more, and a reply took ~9 seconds.
+ * They change rarely, so they are kept for a minute: an edit in admin reaches
+ * the chat within that.
+ */
+const TTL_MS = 60_000;
+const memo = new Map<string, { at: number; value: Promise<unknown> }>();
+
+function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const hit = memo.get(key);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.value as Promise<T>;
+  const value = load();
+  memo.set(key, { at: Date.now(), value });
+  // A failed read must not be served for a minute.
+  value.catch(() => memo.delete(key));
+  return value;
+}
+
+const getSettings = () => remember("settings", loadSettings);
 
 /**
  * "Sahab", the site's assistant.
@@ -75,7 +97,7 @@ type TaughtAnswer = {
 };
 
 function taught() {
-  return prisma.chatAnswer.findMany({
+  return remember("taught", () => prisma.chatAnswer.findMany({
     where: { isActive: true },
     orderBy: { order: "asc" },
     select: {
@@ -88,7 +110,7 @@ function taught() {
       handsOff: true,
       isQuickReply: true,
     },
-  });
+  }));
 }
 
 /** Chips a taught answer offers afterwards, plus the way back to the menu. */
@@ -205,12 +227,12 @@ export async function replyTo(intent: string): Promise<BotReply> {
       };
 
     case "services": {
-      const services = await prisma.service.findMany({
+      const services = await remember("services", () => prisma.service.findMany({
         where: { status: "PUBLISHED" },
         select: { title: true, shortDescription: true },
         orderBy: { order: "asc" },
         take: 8,
-      });
+      }));
 
       if (!services.length) {
         return {
@@ -228,12 +250,12 @@ export async function replyTo(intent: string): Promise<BotReply> {
     }
 
     case "pricing": {
-      const priced = await prisma.service.findMany({
+      const priced = await remember("priced", () => prisma.service.findMany({
         where: { status: "PUBLISHED", priceFrom: { not: null } },
         select: { title: true, priceFrom: true, priceUnit: true },
         orderBy: { order: "asc" },
         take: 8,
-      });
+      }));
 
       const lines = priced
         .map((s) => `• ${s.title} — from ${money(s.priceFrom as number)} per ${s.priceUnit || "project"}`)
@@ -260,12 +282,12 @@ export async function replyTo(intent: string): Promise<BotReply> {
       };
 
     case "portfolio": {
-      const projects = await prisma.project.findMany({
+      const projects = await remember("projects", () => prisma.project.findMany({
         where: { status: "PUBLISHED" },
         select: { title: true, clientName: true, slug: true },
         orderBy: { createdAt: "desc" },
         take: 5,
-      });
+      }));
 
       if (!projects.length) {
         return {
