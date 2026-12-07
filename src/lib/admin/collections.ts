@@ -248,6 +248,7 @@ export const COLLECTIONS: Record<string, Collection> = {
         options: [
           { value: "LEFT", label: "Left" },
           { value: "RIGHT", label: "Right" },
+          { value: "CENTER", label: "Centre (popup over the page)" },
         ],
       },
       { name: "delaySeconds", label: "Appears after (seconds)", type: "number", defaultValue: 6 },

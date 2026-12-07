@@ -64,7 +64,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
 
           {posts.length ? (
             <>
-              <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <ul data-reveal="stagger" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {posts.map((post, i) => (
                   <li key={post.id}>
                     <PostCard post={post} priority={i < 3} />

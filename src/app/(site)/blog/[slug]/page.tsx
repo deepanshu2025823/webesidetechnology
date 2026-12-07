@@ -11,6 +11,7 @@ import { ShareLinks } from "@/components/site/ShareLinks";
 import { getPostBySlug, getPosts, getSettings } from "@/lib/queries";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { staticParams } from "@/lib/build-safe";
+import { SideAds } from "@/components/sections/SideAds";
 import { absoluteUrl, formatDate } from "@/lib/utils";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -85,66 +86,76 @@ export default async function PostPage({ params }: Params) {
         ]}
       />
 
-      <article className="py-14 sm:py-16">
-        <Container size="narrow">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-navy-900/10 pb-6 text-sm text-slate-500">
-            {post.author ? (
-              <span>
-                By <span className="font-medium text-navy-900">{post.author.name}</span>
-              </span>
-            ) : null}
-            {post.publishedAt ? (
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="size-4" aria-hidden />
-                {formatDate(post.publishedAt)}
-              </span>
-            ) : null}
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="size-4" aria-hidden />
-              {post.readingMinutes} min read
-            </span>
-          </div>
+      <div className="py-14 sm:py-16">
+        <Container size="wide">
+          <div className="grid gap-12 lg:grid-cols-12">
+            <article className="min-w-0 lg:col-span-8">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-navy-900/10 pb-6 text-sm text-slate-500">
+                {post.author ? (
+                  <span>
+                    By <span className="font-medium text-navy-900">{post.author.name}</span>
+                  </span>
+                ) : null}
+                {post.publishedAt ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarDays className="size-4" aria-hidden />
+                    {formatDate(post.publishedAt)}
+                  </span>
+                ) : null}
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="size-4" aria-hidden />
+                  {post.readingMinutes} min read
+                </span>
+              </div>
 
-          {post.coverImage ? (
-            <Image
-              src={post.coverImage}
-              alt={post.title}
-              width={1200}
-              height={675}
-              priority
-              className="mt-8 h-auto w-full rounded-2xl object-cover"
-            />
-          ) : null}
+              {post.coverImage ? (
+                <Image
+                  src={post.coverImage}
+                  alt={post.title}
+                  width={1200}
+                  height={675}
+                  priority
+                  className="mt-8 h-auto w-full rounded-2xl object-cover"
+                />
+              ) : null}
 
-          {post.excerpt ? (
-            <p className="mt-8 border-l-2 border-gold-400 pl-5 text-lg leading-relaxed text-navy-800">
-              {post.excerpt}
-            </p>
-          ) : null}
+              {post.excerpt ? (
+                <p className="mt-8 border-l-2 border-gold-400 pl-5 text-lg leading-relaxed text-navy-800">
+                  {post.excerpt}
+                </p>
+              ) : null}
 
-          <div
-            className="prose prose-brand mt-8 max-w-none"
-            dangerouslySetInnerHTML={{ __html: post.content }}
-          />
+              <div
+                className="prose prose-brand mt-8 max-w-none"
+                dangerouslySetInnerHTML={{ __html: post.content }}
+              />
 
-          {post.tags.length ? (
-            <ul className="mt-10 flex flex-wrap items-center gap-2">
-              <li>
-                <TagIcon className="size-4 text-gold-600" aria-hidden />
-              </li>
-              {post.tags.map(({ tag }) => (
-                <li key={tag.id} className="rounded-full bg-navy-50 px-3 py-1 text-xs font-medium text-navy-700">
-                  {tag.name}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+              {post.tags.length ? (
+                <ul className="mt-10 flex flex-wrap items-center gap-2">
+                  <li>
+                    <TagIcon className="size-4 text-gold-600" aria-hidden />
+                  </li>
+                  {post.tags.map(({ tag }) => (
+                    <li key={tag.id} className="rounded-full bg-navy-50 px-3 py-1 text-xs font-medium text-navy-700">
+                      {tag.name}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
 
-          <div className="mt-10 border-t border-navy-900/10 pt-8">
-            <ShareLinks url={url} title={post.title} />
+              <div className="mt-10 border-t border-navy-900/10 pt-8">
+                <ShareLinks url={url} title={post.title} />
+              </div>
+            </article>
+
+            <aside className="lg:col-span-4">
+              <div className="sticky top-28">
+                <SideAds />
+              </div>
+            </aside>
           </div>
         </Container>
-      </article>
+      </div>
 
       {related.length ? (
         <section className="bg-cream py-16 sm:py-20">

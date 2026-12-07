@@ -191,8 +191,68 @@
   animation: marquee 32s linear infinite;
 }
 
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.45s ease-out both;
+}
+
+/* The centred offer popup arriving. */
+@keyframes pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); }
+  to   { opacity: 1; transform: none; }
+}
+
+.animate-pop {
+  animation: pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* A tucked offer tab leaning out now and then, so it reads as something to tap. */
+@keyframes nudge {
+  0%, 86%, 100% { translate: 0 0; }
+  90% { translate: -5px 0; }
+  94% { translate: 0 0; }
+  97% { translate: -3px 0; }
+}
+
+.animate-nudge {
+  animation: nudge 5s ease-in-out infinite;
+}
+
+/*
+ * Scroll reveal. RevealOnScroll adds .is-visible as an element with
+ * data-reveal enters the viewport. Without JavaScript nothing is hidden: the
+ * starting state only applies once the script has marked the page ready.
+ * data-reveal="stagger" applies it to the children instead, one after another.
+ */
+.reveal-ready [data-reveal]:not([data-reveal="stagger"]),
+.reveal-ready [data-reveal="stagger"] > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-ready [data-reveal="zoom"] { transform: scale(0.96); }
+
+.reveal-ready [data-reveal].is-visible:not([data-reveal="stagger"]),
+.reveal-ready [data-reveal="stagger"].is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-ready [data-reveal="stagger"].is-visible > *:nth-child(2) { transition-delay: 80ms; }
+.reveal-ready [data-reveal="stagger"].is-visible > *:nth-child(3) { transition-delay: 160ms; }
+.reveal-ready [data-reveal="stagger"].is-visible > *:nth-child(4) { transition-delay: 240ms; }
+.reveal-ready [data-reveal="stagger"].is-visible > *:nth-child(5) { transition-delay: 320ms; }
+.reveal-ready [data-reveal="stagger"].is-visible > *:nth-child(n + 6) { transition-delay: 400ms; }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise, .animate-marquee { animation: none; }
+  .animate-rise, .animate-marquee, .animate-fade-in, .animate-pop, .animate-nudge { animation: none; }
+  .reveal-ready [data-reveal],
+  .reveal-ready [data-reveal] > * { opacity: 1 !important; transform: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
 

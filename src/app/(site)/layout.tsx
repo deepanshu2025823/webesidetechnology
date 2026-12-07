@@ -5,6 +5,7 @@ import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { MobileBottomNav } from "@/components/site/MobileBottomNav";
 import { ChatWidget } from "@/components/site/ChatWidget";
 import { SidePopups } from "@/components/site/SidePopups";
+import { RevealOnScroll } from "@/components/site/RevealOnScroll";
 import { getMenu, getPopups, getSettings } from "@/lib/queries";
 import { organizationJsonLd } from "@/lib/seo";
 
@@ -72,6 +73,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       {settings.whatsapp ? <WhatsAppButton number={settings.whatsapp} siteName={settings.siteName} /> : null}
 
       <ChatWidget siteName={settings.siteName} />
+      <RevealOnScroll />
 
       <SidePopups
         popups={popups.map((p) => ({

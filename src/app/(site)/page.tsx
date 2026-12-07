@@ -17,6 +17,7 @@ import { ProjectCard } from "@/components/sections/ProjectCard";
 import { PostCard } from "@/components/sections/PostCard";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { VideoCarousel } from "@/components/sections/VideoCarousel";
+import { Carousel } from "@/components/ui/Carousel";
 import { JsonLd } from "@/components/JsonLd";
 import {
   getClientLogos,
@@ -77,7 +78,7 @@ export default async function HomePage() {
     getProcessSteps(),
     getProjects({ featuredOnly: true, take: 3 }),
     getTestimonials({ take: 6 }),
-    getPosts({ take: 3 }),
+    getPosts({ take: 9 }),
     getFaqs("General"),
     getVideoSlides(),
     getHighlights(),
@@ -183,7 +184,7 @@ export default async function HomePage() {
                 align="center"
               />
 
-              <ul className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+              <ul data-reveal="stagger" className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
                 {industries.map((industry) => (
                   <li
                     key={industry.id}
@@ -329,7 +330,7 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <ul data-reveal="stagger" className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {projects.map((project) => (
                   <li key={project.id}>
                     <ProjectCard project={project} />
@@ -371,13 +372,11 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Carousel label="Latest articles" className="mt-12" dots autoPlayMs={6000}>
                 {posts.map((post) => (
-                  <li key={post.id}>
-                    <PostCard post={post} />
-                  </li>
+                  <PostCard key={post.id} post={post} />
                 ))}
-              </ul>
+              </Carousel>
             </Container>
           ),
         }
@@ -461,7 +460,8 @@ export default async function HomePage() {
                 style={{ background: "radial-gradient(50% 60% at 50% 0%, rgba(181,135,38,0.20), transparent 65%)" }}
               />
             ) : null}
-            {band.node}
+            {/* Each band rises in as it scrolls into view. */}
+            <div data-reveal>{band.node}</div>
           </section>
         );
       })}

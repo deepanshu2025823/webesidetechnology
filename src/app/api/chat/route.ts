@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { answer, greeting, greetingSuggestions, type Suggestion } from "@/lib/chatbot";
 import { alertChatHandoff } from "@/lib/alerts";
+import { findChat, forgetChat, rememberChat } from "@/lib/chat-sessions";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 /**
@@ -109,17 +110,19 @@ export async function POST(request: Request) {
       include: { messages: true },
     });
 
+    rememberChat({ id: session.id, token: session.token, status: session.status, closedAt: null, pageUrl: session.pageUrl });
     return NextResponse.json(serialise(session, session.messages, chips));
   }
 
   // The remaining actions all operate on an existing, open conversation.
-  const session = await prisma.chatSession.findUnique({ where: { token: input.token } });
+  const session = await findChat(input.token);
   if (!session || session.closedAt) {
     return NextResponse.json({ error: "This conversation has ended. Refresh to start a new one." }, { status: 404 });
   }
 
   // ---------------------------------------------------------------- handoff
   if (input.action === "handoff") {
+    forgetChat(session.id);
     await prisma.chatSession.update({
       where: { id: session.id },
       data: {

@@ -136,7 +136,7 @@ export function PortfolioFilters({
       ) : null}
 
       {visible.length ? (
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ul data-reveal="stagger" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {visible.map((project, i) => (
             <li key={project.id}>
               {/* The first row is above the fold; eager-load it for LCP. */}

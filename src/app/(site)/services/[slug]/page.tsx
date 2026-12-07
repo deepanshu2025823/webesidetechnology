@@ -13,6 +13,9 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { getServiceBySlug, getServices, getSettings } from "@/lib/queries";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { staticParams } from "@/lib/build-safe";
+import { SideAds } from "@/components/sections/SideAds";
+import { ServiceCard } from "@/components/sections/ServiceGrid";
+import { Carousel } from "@/components/ui/Carousel";
 import { absoluteUrl, asArray, excerptFrom } from "@/lib/utils";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -50,7 +53,9 @@ export default async function ServiceDetailPage({ params }: Params) {
   const features = asArray<{ title: string; description: string }>(service.features);
   const steps = asArray<{ title: string; description: string }>(service.processSteps);
   const deliverables = asArray<string>(service.deliverables);
-  const related = allServices.filter((s) => s.id !== service.id && s.categoryId === service.categoryId).slice(0, 3);
+  const related = allServices.filter((s) => s.id !== service.id && s.categoryId === service.categoryId).slice(0, 4);
+  // Other categories, for the "you may also like" row under the page.
+  const alsoLike = allServices.filter((s) => s.id !== service.id && s.categoryId !== service.categoryId).slice(0, 9);
 
   return (
     <>
@@ -82,6 +87,19 @@ export default async function ServiceDetailPage({ params }: Params) {
             : {}),
         }}
       />
+      {alsoLike.length ? (
+        <section className="py-16 sm:py-20">
+          <Container size="wide">
+            <SectionHeading eyebrow="Explore more" title="You may also like" description="Other services teams usually pair with this one." />
+            <Carousel label="Other services" className="mt-10" dots>
+              {alsoLike.map((s) => (
+                <ServiceCard key={s.id} service={s} />
+              ))}
+            </Carousel>
+          </Container>
+        </section>
+      ) : null}
+
       {service.faqs.length ? (
         <JsonLd
           data={{
@@ -215,7 +233,7 @@ export default async function ServiceDetailPage({ params }: Params) {
 
                 {related.length ? (
                   <div className="rounded-2xl border border-navy-900/10 bg-white p-6">
-                    <h2 className="text-base font-semibold text-navy-900">Related services</h2>
+                    <h2 className="text-base font-semibold text-navy-900">Suggested services</h2>
                     <ul className="mt-4 space-y-2">
                       {related.map((r) => (
                         <li key={r.id}>
@@ -231,6 +249,8 @@ export default async function ServiceDetailPage({ params }: Params) {
                     </ul>
                   </div>
                 ) : null}
+
+                <SideAds exclude={[service.id]} limit={1} />
               </div>
             </aside>
           </div>

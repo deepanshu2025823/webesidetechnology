@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { forgetChat } from "@/lib/chat-sessions";
 import { logActivity, requirePermission } from "@/lib/auth";
 
 /**
@@ -32,6 +33,8 @@ export async function joinChat(id: string): Promise<void> {
       },
     },
   });
+  // After the write: the chat route keeps open sessions in memory.
+  forgetChat(id);
 
   await logActivity(session.id, "join", "ChatSession", id);
   revalidatePath("/admin/chats");
@@ -54,6 +57,8 @@ export async function replyToChat(id: string, form: FormData): Promise<void> {
       messages: { create: { role: "AGENT", authorId: session.id, body } },
     },
   });
+  // After the write: the chat route keeps open sessions in memory.
+  forgetChat(id);
 
   revalidatePath(`/admin/chats/${id}`);
 }
@@ -69,6 +74,8 @@ export async function closeChat(id: string): Promise<void> {
       messages: { create: { role: "BOT", body: "This conversation has been closed. Thanks for getting in touch!" } },
     },
   });
+  // After the write: the chat route keeps open sessions in memory.
+  forgetChat(id);
 
   await logActivity(session.id, "close", "ChatSession", id);
   revalidatePath("/admin/chats");

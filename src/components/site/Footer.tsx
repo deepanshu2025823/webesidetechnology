@@ -11,6 +11,7 @@ import {
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/site/Logo";
 import { NewsletterForm } from "@/components/site/NewsletterForm";
+import { FooterTabs } from "@/components/site/FooterTabs";
 import type { Settings } from "@/lib/queries";
 
 type Item = { id: string; label: string; url: string; isExternal: boolean };
@@ -77,49 +78,73 @@ export function Footer({
             ) : null}
           </div>
 
-          <div className="lg:col-span-2">
-            <FooterHeading>Services</FooterHeading>
-            <FooterList items={serviceLinks} />
-          </div>
+          <FooterTabs
+            className="lg:col-span-8"
+            tabs={[
+              {
+                key: "services",
+                label: "Services",
+                span: "lg:col-span-2",
+                content: (
+                  <>
+                    <FooterHeading>Services</FooterHeading>
+                    <FooterList items={serviceLinks} />
+                  </>
+                ),
+              },
+              {
+                key: "company",
+                label: "Company",
+                span: "lg:col-span-2",
+                content: (
+                  <>
+                    <FooterHeading>Company</FooterHeading>
+                    <FooterList items={companyLinks} />
+                  </>
+                ),
+              },
+              {
+                key: "contact",
+                label: "Contact",
+                span: "lg:col-span-4",
+                content: (
+                  <>
+                      <FooterHeading>Get in touch</FooterHeading>
+                      <ul className="space-y-4 text-sm lg:mt-5">
+                        {address ? (
+                          <li className="flex gap-3">
+                            <MapPin className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
+                            <span className="text-navy-300">{address}</span>
+                          </li>
+                        ) : null}
+                        {settings.phone ? (
+                          <li className="flex gap-3">
+                            <Phone className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
+                            <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="hover:text-gold-300">
+                              {settings.phone}
+                            </a>
+                          </li>
+                        ) : null}
+                        {settings.email ? (
+                          <li className="flex gap-3">
+                            <Mail className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
+                            <a href={`mailto:${settings.email}`} className="break-all hover:text-gold-300">
+                              {settings.email}
+                            </a>
+                          </li>
+                        ) : null}
+                      </ul>
 
-          <div className="lg:col-span-2">
-            <FooterHeading>Company</FooterHeading>
-            <FooterList items={companyLinks} />
-          </div>
-
-          <div className="lg:col-span-4">
-            <FooterHeading>Get in touch</FooterHeading>
-            <ul className="mt-5 space-y-4 text-sm">
-              {address ? (
-                <li className="flex gap-3">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
-                  <span className="text-navy-300">{address}</span>
-                </li>
-              ) : null}
-              {settings.phone ? (
-                <li className="flex gap-3">
-                  <Phone className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
-                  <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="hover:text-gold-300">
-                    {settings.phone}
-                  </a>
-                </li>
-              ) : null}
-              {settings.email ? (
-                <li className="flex gap-3">
-                  <Mail className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
-                  <a href={`mailto:${settings.email}`} className="break-all hover:text-gold-300">
-                    {settings.email}
-                  </a>
-                </li>
-              ) : null}
-            </ul>
-
-            <div className="mt-8">
-              <p className="text-sm font-medium text-white">Monthly growth insights</p>
-              <p className="mt-1 text-xs text-navy-400">No spam. Unsubscribe any time.</p>
-              <NewsletterForm className="mt-4" />
-            </div>
-          </div>
+                      <div className="mt-8">
+                        <p className="text-sm font-medium text-white">Monthly growth insights</p>
+                        <p className="mt-1 text-xs text-navy-400">No spam. Unsubscribe any time.</p>
+                        <NewsletterForm className="mt-4" />
+                      </div>
+                  </>
+                ),
+              },
+            ]}
+          />
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-7 text-xs text-navy-400 sm:flex-row">
@@ -142,12 +167,13 @@ export function Footer({
 }
 
 function FooterHeading({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-white">{children}</h3>;
+  // On phones the tab already names the section.
+  return <h3 className="hidden text-sm font-semibold uppercase tracking-[0.18em] text-white lg:block">{children}</h3>;
 }
 
 function FooterList({ items }: { items: Item[] }) {
   return (
-    <ul className="mt-5 space-y-3 text-sm">
+    <ul className="space-y-3 text-sm lg:mt-5">
       {items.map((item) => (
         <li key={item.id}>
           <Link

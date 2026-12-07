@@ -6,6 +6,11 @@ import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/site/PageHero";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { ProjectVideos } from "@/components/sections/ProjectVideos";
+import { ProjectGallery } from "@/components/sections/ProjectGallery";
+import { ProjectCard } from "@/components/sections/ProjectCard";
+import { SideAds } from "@/components/sections/SideAds";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Carousel } from "@/components/ui/Carousel";
 import { JsonLd } from "@/components/JsonLd";
 import { buttonClass } from "@/components/ui/Button";
 import { getProjectBySlug, getProjects, getSettings } from "@/lib/queries";
@@ -39,7 +44,7 @@ export async function generateMetadata({ params }: Params) {
 
 export default async function ProjectDetailPage({ params }: Params) {
   const { slug } = await params;
-  const [project, settings] = await Promise.all([getProjectBySlug(slug), getSettings()]);
+  const [project, settings, allProjects] = await Promise.all([getProjectBySlug(slug), getSettings(), getProjects()]);
   if (!project) notFound();
 
   const results = asArray<{ label: string; value: string }>(project.results);
@@ -79,6 +84,18 @@ export default async function ProjectDetailPage({ params }: Params) {
         image={project.coverImage}
       />
 
+      {/* The cover, large and framed: it was only ever a faint backdrop
+          behind the title, which hid the actual work. */}
+      {project.coverImage ? (
+        <section className="relative bg-navy-950 pb-12">
+          <Container size="wide">
+            <div data-reveal="zoom" className="relative -mt-4 aspect-[16/8] overflow-hidden rounded-3xl border border-white/10 shadow-brand">
+              <Image src={project.coverImage} alt={project.title} fill priority sizes="(max-width: 1280px) 100vw, 1200px" className="object-cover" />
+            </div>
+          </Container>
+        </section>
+      ) : null}
+
       {/* Fact strip */}
       <section className="border-b border-navy-900/10 bg-cream py-8">
         <Container size="wide">
@@ -116,21 +133,7 @@ export default async function ProjectDetailPage({ params }: Params) {
                 </div>
               ) : null}
 
-              {gallery.length ? (
-                <ul className="mt-12 grid gap-5 sm:grid-cols-2">
-                  {gallery.map((src) => (
-                    <li key={src} className="overflow-hidden rounded-2xl border border-navy-900/10">
-                      <Image
-                        src={src}
-                        alt={`${project.title} screenshot`}
-                        width={800}
-                        height={560}
-                        className="h-auto w-full object-cover"
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              <ProjectGallery images={gallery} title={project.title} />
 
               <ProjectVideos urls={videos} title={project.title} />
 
@@ -193,11 +196,28 @@ export default async function ProjectDetailPage({ params }: Params) {
                 <Link href="/portfolio" className={buttonClass("ghost", "md", "w-full")}>
                   ← All case studies
                 </Link>
+
+                <SideAds />
               </div>
             </aside>
           </div>
         </Container>
       </section>
+
+      {allProjects.length > 1 ? (
+        <section className="bg-cream py-16 sm:py-20">
+          <Container size="wide">
+            <SectionHeading eyebrow="More work" title="More case studies" />
+            <Carousel label="More case studies" className="mt-10" dots>
+              {allProjects
+                .filter((p) => p.id !== project.id)
+                .map((p) => (
+                  <ProjectCard key={p.id} project={p} />
+                ))}
+            </Carousel>
+          </Container>
+        </section>
+      ) : null}
 
       <CtaBand
         title="Want results like these?"
