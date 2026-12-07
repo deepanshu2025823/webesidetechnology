@@ -84,7 +84,9 @@ const THEMES: Record<string, { panel: string; title: string; text: string; butto
 export function OfferBanners({ banners }: { banners: Banner[] }) {
   if (!banners.length) return null;
   return (
-    <div className="bg-white pt-4 sm:pt-6">
+    // Bottom padding keeps the dots inside this band instead of running into
+    // the hero below it.
+    <div className="bg-white pb-6 pt-4 sm:pb-8 sm:pt-6">
       <Container size="wide">
         <Carousel label="Offers" itemClass="basis-full" gap="gap-4" autoPlayMs={5000} dots>
           {banners.map((b, i) => {

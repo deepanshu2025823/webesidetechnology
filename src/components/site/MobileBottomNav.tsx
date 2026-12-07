@@ -35,7 +35,9 @@ export function MobileBottomNav({
         aria-current={isActive(href) ? "page" : undefined}
         className={cn(
           "relative flex h-full flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
-          isActive(href) ? "text-gold-300" : "text-navy-300 hover:text-white",
+          // White throughout, as the client asked; the gold bar marks the current page.
+          "text-white",
+          !isActive(href) && "opacity-90 hover:opacity-100",
         )}
       >
         {isActive(href) ? <span aria-hidden className="absolute top-0 h-0.5 w-8 rounded-full bg-gold-400" /> : null}
@@ -67,7 +69,7 @@ export function MobileBottomNav({
             <span className="grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg ring-4 ring-navy-950 transition-transform active:scale-95">
               {waDigits ? <WhatsappIcon className="size-7" aria-hidden /> : <Sparkles className="size-6" aria-hidden />}
             </span>
-            <span className="text-[10px] font-semibold text-[#25D366]">{waDigits ? "WhatsApp" : "Enquire"}</span>
+            <span className="text-[10px] font-semibold text-white">{waDigits ? "WhatsApp" : "Enquire"}</span>
           </a>
         </li>
 
@@ -78,7 +80,7 @@ export function MobileBottomNav({
         <li>
           <a
             href={phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "/contact"}
-            className="flex h-full flex-col items-center justify-center gap-1 text-[10px] font-medium text-navy-300 transition-colors hover:text-gold-300"
+            className="flex h-full flex-col items-center justify-center gap-1 text-[10px] font-medium text-white opacity-90 transition-opacity hover:opacity-100"
           >
             <Phone className="size-5" aria-hidden />
             {phone ? "Call" : "Contact"}

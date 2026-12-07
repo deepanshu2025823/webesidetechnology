@@ -42,10 +42,10 @@ function remember(ids: string[]) {
 /**
  * Cards that slide in from the side after a short delay, like an ad panel.
  *
- * Closing one slides it back out and leaves a tab on the edge, so the offer is
- * one click away without covering the page again; the choice holds for the rest
- * of the visit. On a phone there is room for one card, so a popup whose turn
- * comes while another is open waits tucked on its tab instead.
+ * Closing one slides it back out of sight, and it stays closed for the rest of
+ * the visit. (It used to leave a tab on the screen edge; the client asked for
+ * the edges to be kept clear.) On a phone there is room for one card, so a popup whose turn
+ * comes while another is open is skipped for that page.
  */
 export function SidePopups({ popups }: { popups: SidePopup[] }) {
   const [state, setState] = useState<Record<string, State>>({});
@@ -77,17 +77,7 @@ export function SidePopups({ popups }: { popups: SidePopup[] }) {
     remember([...new Set([...tuckedIds(), id])]);
   };
 
-  const reopen = (id: string) =>
-    setState((prev) => {
-      const phone = window.matchMedia(PHONE).matches;
-      // On a phone, opening one tucks whichever was open.
-      const next = phone
-        ? Object.fromEntries(Object.entries(prev).map(([k, v]) => [k, v === "open" ? "tucked" : v]))
-        : { ...prev };
-      return { ...next, [id]: "open" };
-    });
-
-  // Side cards and their tabs can be dragged up and down the edge; how far is
+  // Side cards can be dragged up and down their edge by the grip; how far is
   // remembered for the visit. A drag that moved more than a few pixels is not
   // also a click.
   const [offset, setOffset] = useState<Record<string, number>>({});
@@ -182,24 +172,6 @@ export function SidePopups({ popups }: { popups: SidePopup[] }) {
               </div>
             </aside>
 
-            {/* The tab it tucks back to, which can also be dragged. */}
-            <button
-              type="button"
-              onClick={() => {
-                if (!dragged.current) reopen(p.id);
-              }}
-              {...dragHandlers(p.id)}
-              aria-label={`Open: ${p.title}`}
-              style={{ top }}
-              className={cn(
-                "fixed z-40 flex touch-none items-center gap-1.5 bg-gold-500 px-1.5 py-3 text-xs font-semibold uppercase tracking-wider text-navy-950 shadow-lg transition-transform duration-500 [writing-mode:vertical-rl] hover:bg-gold-400",
-                left ? "left-0 rotate-180 rounded-l-lg" : "right-0 rounded-l-lg",
-                s === "tucked" ? "animate-nudge translate-x-0" : left ? "-translate-x-full" : "translate-x-full",
-              )}
-              tabIndex={s === "tucked" ? 0 : -1}
-            >
-              {p.tabLabel || p.title}
-            </button>
           </div>
         );
       })}
@@ -236,18 +208,6 @@ export function SidePopups({ popups }: { popups: SidePopup[] }) {
               </div>
             ) : null}
 
-            <button
-              type="button"
-              onClick={() => reopen(p.id)}
-              aria-label={`Open: ${p.title}`}
-              tabIndex={s === "tucked" ? 0 : -1}
-              className={cn(
-                "fixed right-0 top-[45vh] z-40 flex items-center rounded-l-lg bg-gold-500 px-1.5 py-3 text-xs font-semibold uppercase tracking-wider text-navy-950 shadow-lg transition-transform duration-500 [writing-mode:vertical-rl] hover:bg-gold-400",
-                s === "tucked" ? "animate-nudge translate-x-0" : "translate-x-full",
-              )}
-            >
-              {p.tabLabel || p.title}
-            </button>
           </div>
         );
       })}

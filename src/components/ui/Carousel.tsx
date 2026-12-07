@@ -41,39 +41,78 @@ export function Carousel({
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = Children.count(children);
+  // One dot per place the row can rest, not per slide: with three slides in
+  // view, the last two have no position of their own.
+  const [dotCount, setDotCount] = useState(count);
+
+  /**
+   * Where each slide starts, measured from the slides themselves - so the gap
+   * between them is included. Stepping by a slide's width alone fell short by
+   * the gap, the snap pulled it back, and the row stalled or came to rest
+   * between two slides with blank space showing.
+   */
+  const stops = useCallback(() => {
+    const el = track.current;
+    if (!el) return [0];
+    const kids = [...el.children] as HTMLElement[];
+    const max = el.scrollWidth - el.clientWidth;
+    const base = kids[0]?.offsetLeft ?? 0;
+    // Slides past the last full scroll position share that position.
+    return [...new Set(kids.map((k) => Math.min(k.offsetLeft - base, max)))];
+  }, []);
 
   const measure = useCallback(() => {
     const el = track.current;
     if (!el) return;
     setAtStart(el.scrollLeft <= 4);
     setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
-    const first = el.firstElementChild as HTMLElement | null;
-    const step = first ? first.offsetWidth : el.clientWidth;
-    setActive(Math.round(el.scrollLeft / Math.max(1, step)));
-  }, []);
+    const positions = stops();
+    let nearest = 0;
+    positions.forEach((p, i) => {
+      if (Math.abs(p - el.scrollLeft) < Math.abs(positions[nearest] - el.scrollLeft)) nearest = i;
+    });
+    setActive(nearest);
+  }, [stops]);
 
   useEffect(() => {
     measure();
     const el = track.current;
     if (!el) return;
-    const ro = new ResizeObserver(measure);
+    const recount = () => setDotCount(stops().length);
+    recount();
+    const ro = new ResizeObserver(() => {
+      measure();
+      recount();
+    });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [measure, count]);
+  }, [measure, stops, count]);
 
-  const scrollBy = useCallback((direction: 1 | -1) => {
-    const el = track.current;
-    if (!el) return;
-    const first = el.firstElementChild as HTMLElement | null;
-    const step = first ? first.offsetWidth : el.clientWidth;
-    el.scrollBy({ left: direction * step, behavior: "smooth" });
-  }, []);
+  const goTo = useCallback(
+    (index: number) => {
+      const el = track.current;
+      if (!el) return;
+      const positions = stops();
+      el.scrollTo({ left: positions[Math.max(0, Math.min(index, positions.length - 1))], behavior: "smooth" });
+    },
+    [stops],
+  );
 
-  const goTo = (index: number) => {
-    const el = track.current;
-    const item = el?.children[index] as HTMLElement | undefined;
-    if (el && item) el.scrollTo({ left: item.offsetLeft - el.offsetLeft, behavior: "smooth" });
-  };
+  /** One slide on, or back; past either end it wraps round, so the row repeats. */
+  const scrollBy = useCallback(
+    (direction: 1 | -1) => {
+      const el = track.current;
+      if (!el) return;
+      const positions = stops();
+      let current = 0;
+      positions.forEach((p, i) => {
+        if (Math.abs(p - el.scrollLeft) < Math.abs(positions[current] - el.scrollLeft)) current = i;
+      });
+      const next = (current + direction + positions.length) % positions.length;
+      el.scrollTo({ left: positions[next], behavior: "smooth" });
+    },
+    [stops],
+  );
 
   // Auto-advance, wrapping to the start. Off screen or with reduced motion it
   // stays still.
@@ -85,8 +124,7 @@ export function Carousel({
       if (!el) return;
       const rect = el.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top > window.innerHeight) return;
-      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 4) el.scrollTo({ left: 0, behavior: "smooth" });
-      else scrollBy(1);
+      scrollBy(1);
     }, autoPlayMs);
     return () => window.clearInterval(id);
   }, [autoPlayMs, paused, count, scrollBy]);
@@ -124,14 +162,15 @@ export function Carousel({
 
       {arrows && count > 1 ? (
         <>
-          <CarouselArrow side="left" hidden={atStart} onClick={() => scrollBy(-1)} />
-          <CarouselArrow side="right" hidden={atEnd} onClick={() => scrollBy(1)} />
+          {/* Arrows wrap round, so neither is ever hidden at an end. */}
+          <CarouselArrow side="left" hidden={atStart && atEnd} onClick={() => scrollBy(-1)} />
+          <CarouselArrow side="right" hidden={atStart && atEnd} onClick={() => scrollBy(1)} />
         </>
       ) : null}
 
-      {dots && count > 1 ? (
+      {dots && dotCount > 1 ? (
         <div className="mt-4 flex justify-center gap-2">
-          {Array.from({ length: count }, (_, i) => (
+          {Array.from({ length: dotCount }, (_, i) => (
             <button
               key={i}
               type="button"
