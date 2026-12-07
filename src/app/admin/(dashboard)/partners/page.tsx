@@ -5,6 +5,7 @@ import { canEdit } from "@/lib/permissions";
 import { decideReward, savePartner, saveReferral } from "@/app/admin/actions/partners";
 import { ReferralStageSelect } from "@/components/admin/ReferralStageSelect";
 import { Badge, Card, EmptyState, PageHeader, inputClass } from "@/components/admin/ui";
+import { DataTools } from "@/components/admin/DataTools";
 import { formatDate, formatMoney } from "@/lib/utils";
 
 const REWARD_TONE = { PENDING: "warn", APPROVED: "neutral", PAID: "success", REJECTED: "muted" } as const;
@@ -45,6 +46,8 @@ export default async function PartnersPage() {
             : "Partners, the leads they send, and what they have earned."
         }
       />
+
+      <DataTools dataset="partners" showDateRange={false} statuses={false} />
 
       {editable ? (
         <Card title="Add partner" className="mb-6">

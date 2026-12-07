@@ -6,9 +6,10 @@ import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { Icon } from "@/components/ui/Icon";
-import { getPageBySlug, getProcessSteps, getSettings, getStats, getTeam } from "@/lib/queries";
+import { getBranches, getPageBySlug, getProcessSteps, getSettings, getStats, getTeam } from "@/lib/queries";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { Mail } from "lucide-react";
+import { BranchesSection } from "@/components/sections/Branches";
 import { LinkedinIcon } from "@/components/ui/SocialIcons";
 
 export async function generateMetadata() {
@@ -24,12 +25,13 @@ export async function generateMetadata() {
 }
 
 export default async function AboutPage() {
-  const [page, settings, team, stats, steps] = await Promise.all([
+  const [page, settings, team, stats, steps, branches] = await Promise.all([
     getPageBySlug("about"),
     getSettings(),
     getTeam(),
     getStats(),
     getProcessSteps(),
+    getBranches(),
   ]);
 
   return (
@@ -184,6 +186,8 @@ export default async function AboutPage() {
           </Container>
         </section>
       ) : null}
+
+      <BranchesSection branches={branches} />
 
       <CtaBand
         title={settings.ctaTitle}

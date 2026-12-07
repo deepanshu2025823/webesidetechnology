@@ -6,7 +6,7 @@ import { MobileBottomNav } from "@/components/site/MobileBottomNav";
 import { ChatWidget } from "@/components/site/ChatWidget";
 import { SidePopups } from "@/components/site/SidePopups";
 import { RevealOnScroll } from "@/components/site/RevealOnScroll";
-import { getMenu, getPopups, getSettings } from "@/lib/queries";
+import { getBranches, getMenu, getPopups, getServiceCategories, getSettings } from "@/lib/queries";
 import { organizationJsonLd } from "@/lib/seo";
 
 // Content is admin-managed, so pages rebuild on a short interval and are
@@ -14,7 +14,7 @@ import { organizationJsonLd } from "@/lib/seo";
 export const revalidate = 300;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [settings, header, footerServices, footerCompany, legal, jsonLd, popups] = await Promise.all([
+  const [settings, header, footerServices, footerCompany, legal, jsonLd, popups, branches, categories] = await Promise.all([
     getSettings(),
     getMenu("HEADER"),
     getMenu("FOOTER_SERVICES"),
@@ -22,6 +22,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     getMenu("LEGAL"),
     organizationJsonLd(),
     getPopups(),
+    getBranches(),
+    getServiceCategories(),
   ]);
 
   const nav: NavNode[] = header.map((item) => ({
@@ -56,6 +58,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         phone={settings.phone}
         ctaLabel={settings.ctaButton}
         ctaUrl={settings.ctaUrl}
+        serviceMenu={categories
+          .filter((c) => c.services.length)
+          .map((c) => ({
+            id: c.id,
+            name: c.name,
+            icon: c.icon,
+            services: c.services.map((s) => ({ id: s.id, title: s.title, slug: s.slug, icon: s.icon })),
+          }))}
       />
       {/*
         The clearance for the fixed mobile bar belongs on the footer, not here —
@@ -68,6 +78,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         serviceLinks={flatten(footerServices)}
         companyLinks={flatten(footerCompany)}
         legalLinks={flatten(legal)}
+        branches={branches}
       />
       {/* The floating button is desktop-only; on phones WhatsApp lives in the bottom bar. */}
       {settings.whatsapp ? <WhatsAppButton number={settings.whatsapp} siteName={settings.siteName} /> : null}

@@ -13,6 +13,7 @@ import { Alert, Badge, EmptyState, FieldWrap, PageHeader, SubmitButton, Toggle, 
 import { ImageInput } from "@/components/admin/ImageInput";
 import { FileInput } from "@/components/admin/FileInput";
 import { IconInput } from "@/components/admin/IconInput";
+import { RichText } from "@/components/admin/RichText";
 import { TagListInput } from "@/components/admin/TagListInput";
 import { Icon } from "@/components/ui/Icon";
 import type { Collection, Field } from "@/lib/admin/collections";
@@ -340,6 +341,18 @@ function CollectionForm({
                   name={field.name}
                   defaultValue={Array.isArray(value) ? (value as string[]) : []}
                   placeholder={field.placeholder}
+                />
+              ) : field.type === "richtext" ? (
+                <RichText name={field.name} defaultValue={String(value ?? "")} minHeight={240} />
+              ) : field.type === "date" ? (
+                <input
+                  id={field.name}
+                  name={field.name}
+                  type="date"
+                  required={field.required}
+                  // Stored as a full timestamp; the date input wants YYYY-MM-DD.
+                  defaultValue={value ? String(value).slice(0, 10) : ""}
+                  className={inputClass}
                 />
               ) : field.type === "icon" ? (
                 <IconInput name={field.name} defaultValue={String(value ?? field.defaultValue ?? "Sparkles")} />

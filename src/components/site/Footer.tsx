@@ -12,6 +12,7 @@ import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/site/Logo";
 import { NewsletterForm } from "@/components/site/NewsletterForm";
 import { FooterTabs } from "@/components/site/FooterTabs";
+import { BranchFooterList, type BranchItem } from "@/components/sections/Branches";
 import type { Settings } from "@/lib/queries";
 
 type Item = { id: string; label: string; url: string; isExternal: boolean };
@@ -21,11 +22,13 @@ export function Footer({
   serviceLinks,
   companyLinks,
   legalLinks,
+  branches = [],
 }: {
   settings: Settings;
   serviceLinks: Item[];
   companyLinks: Item[];
   legalLinks: Item[];
+  branches?: BranchItem[];
 }) {
   const waDigits = (settings.whatsapp || settings.phone).replace(/[^\d]/g, "");
   // WhatsApp and email sit with the social icons: for most visitors they are
@@ -111,7 +114,12 @@ export function Footer({
                   <>
                       <FooterHeading>Get in touch</FooterHeading>
                       <ul className="space-y-4 text-sm lg:mt-5">
-                        {address ? (
+                        {/* The branches, once listed; the one Settings address until then. */}
+                        {branches.length ? (
+                          <li>
+                            <BranchFooterList branches={branches} />
+                          </li>
+                        ) : address ? (
                           <li className="flex gap-3">
                             <MapPin className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
                             <span className="text-navy-300">{address}</span>

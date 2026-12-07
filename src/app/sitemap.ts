@@ -6,7 +6,7 @@ export const revalidate = 3600;
 
 /** Full XML sitemap built from live CMS content. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [services, projects, posts, pages, categories] = await Promise.all([
+  const [services, projects, posts, pages, categories, locations] = await Promise.all([
     prisma.service.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     prisma.project.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
     prisma.post.findMany({
@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       select: { slug: true, updatedAt: true },
     }),
     prisma.postCategory.findMany({ select: { slug: true } }),
+    prisma.locationPage.findMany({ where: { isActive: true }, select: { slug: true } }),
   ]);
 
   // These pages were stamped `new Date()`, so every time Google fetched the
@@ -42,6 +43,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
+    ...(locations.length
+      ? [
+          { url: absoluteUrl("/locations"), lastModified: lastContentChange, changeFrequency: "monthly" as const, priority: 0.6 },
+          ...locations.map((l) => ({
+            url: absoluteUrl(`/locations/${l.slug}`),
+            lastModified: lastContentChange,
+            changeFrequency: "monthly" as const,
+            priority: 0.7,
+          })),
+        ]
+      : []),
     ...services.map((s) => ({
       url: absoluteUrl(`/services/${s.slug}`),
       lastModified: s.updatedAt,

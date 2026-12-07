@@ -226,6 +226,26 @@ export const getHighlights = cache(async () =>
  * Returned as plain rows; `resolveSections` merges them onto the list the code
  * ships, so a section the editor has never touched still appears.
  */
+export const getOfferBanners = cache(async () =>
+  prisma.offerBanner.findMany({ where: { isActive: true }, orderBy: { order: "asc" } }),
+);
+
+export const getBranches = cache(async () =>
+  prisma.branch.findMany({ where: { isActive: true }, orderBy: [{ isHeadOffice: "desc" }, { order: "asc" }] }),
+);
+
+export const getFestivalPosts = cache(async () =>
+  prisma.festivalPost.findMany({ where: { isActive: true }, orderBy: { order: "asc" } }),
+);
+
+export const getLocationPages = cache(async () =>
+  prisma.locationPage.findMany({ where: { isActive: true }, orderBy: { order: "asc" } }),
+);
+
+export const getLocationPage = cache(async (slug: string) =>
+  prisma.locationPage.findFirst({ where: { slug, isActive: true } }),
+);
+
 export const getPopups = cache(async () =>
   prisma.sitePopup.findMany({ where: { isActive: true }, orderBy: { order: "asc" } }),
 );

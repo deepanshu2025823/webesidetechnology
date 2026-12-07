@@ -564,6 +564,71 @@ model SitePopup {
   @@index([isActive, order])
 }
 
+/// The banner carousel at the top of the home page: one offer per slide.
+/// A slide with no picture is drawn from its text on the brand background.
+model OfferBanner {
+  id       String  @id @default(cuid())
+  eyebrow  String  @default("") @db.VarChar(80)
+  title    String  @db.VarChar(160)
+  subtitle String  @default("") @db.VarChar(300)
+  image    String? @db.VarChar(500)
+  ctaLabel String  @default("") @db.VarChar(80)
+  ctaUrl   String  @default("") @db.VarChar(500)
+  /// NAVY, GOLD or LIGHT - the colours used when there is no picture, and for the text panel
+  theme    String  @default("NAVY") @db.VarChar(8)
+  isActive Boolean @default(true)
+  order    Int     @default(0)
+
+  @@index([isActive, order])
+}
+
+/// An office, shown on About, Contact and in the footer.
+model Branch {
+  id          String  @id @default(cuid())
+  name        String  @db.VarChar(120)
+  address     String  @default("") @db.VarChar(400)
+  phone       String  @default("") @db.VarChar(60)
+  email       String  @default("") @db.VarChar(190)
+  mapUrl      String  @default("") @db.VarChar(500)
+  isHeadOffice Boolean @default(false)
+  isActive    Boolean @default(true)
+  order       Int     @default(0)
+
+  @@index([isActive, order])
+}
+
+/// Festival greetings (Diwali, Holi, Independence Day...) for the home page.
+model FestivalPost {
+  id       String    @id @default(cuid())
+  title    String    @db.VarChar(160)
+  caption  String    @default("") @db.VarChar(300)
+  image    String    @db.VarChar(500)
+  date     DateTime?
+  isActive Boolean   @default(true)
+  order    Int       @default(0)
+
+  @@index([isActive, order])
+}
+
+/// A landing page for one country or region, for searches like "web
+/// development company in Dubai". Served at /locations/<slug>.
+model LocationPage {
+  id              String  @id @default(cuid())
+  slug            String  @unique @db.VarChar(120)
+  region          String  @db.VarChar(120)
+  /// ISO 3166-1 alpha-2, or a region code such as EU - used for the page's language/region hint
+  countryCode     String  @default("") @db.VarChar(8)
+  headline        String  @db.VarChar(200)
+  intro           String  @default("") @db.VarChar(600)
+  body            String  @db.Text
+  metaTitle       String  @default("") @db.VarChar(240)
+  metaDescription String  @default("") @db.VarChar(320)
+  isActive        Boolean @default(true)
+  order           Int     @default(0)
+
+  @@index([isActive, order])
+}
+
 /// How much air sits around a section. Named rather than a pixel value so the
 /// page keeps a consistent rhythm whatever an editor picks.
 enum SectionSpacing {

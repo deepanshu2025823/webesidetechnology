@@ -11,6 +11,7 @@ import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { mariaDbConfig } from "../src/lib/db-config";
 import { HOME_SECTIONS } from "../src/lib/home-sections";
+import { LOCATIONS } from "./content/locations";
 
 const prisma = new PrismaClient({ adapter: new PrismaMariaDb(mariaDbConfig()) });
 
@@ -74,6 +75,49 @@ const POPUPS = [
   },
 ];
 
+/** The four offers the client named for the banner carousel. Text, not prices: prices live on the services. */
+const BANNERS = [
+  {
+    eyebrow: "E-commerce websites",
+    title: "Launch your online store",
+    subtitle: "Shopify and custom e-commerce websites built to sell, with payments, shipping and GST invoicing set up.",
+    image: "/uploads/stock/industry-retail.webp",
+    ctaLabel: "Build my store",
+    ctaUrl: "/services/shopify-ecommerce-website",
+    theme: "NAVY",
+  },
+  {
+    eyebrow: "Google & Meta Ads",
+    title: "Ads that bring leads, not just clicks",
+    subtitle: "Google Search, YouTube, Facebook and Instagram campaigns managed against your cost per lead.",
+    image: "/uploads/stock/service-meta-ads.webp",
+    ctaLabel: "Grow with ads",
+    ctaUrl: "/services/meta-ads",
+    theme: "NAVY",
+  },
+  {
+    eyebrow: "Social media",
+    title: "Social media that builds your brand",
+    subtitle: "Content calendars, reels, design and community management across every platform that matters.",
+    image: "/uploads/stock/service-social-media.webp",
+    ctaLabel: "Plan my social",
+    ctaUrl: "/services/social-media-marketing",
+    theme: "NAVY",
+  },
+  {
+    eyebrow: "SEO & AEO",
+    title: "Be the answer on Google and AI search",
+    subtitle: "Search engine and answer engine optimisation, so customers find you on Google, ChatGPT and AI overviews.",
+    image: "/uploads/stock/service-seo.webp",
+    ctaLabel: "Get found",
+    ctaUrl: "/services/seo-services",
+    theme: "NAVY",
+  },
+];
+
+/** The three branch cities the site already names; addresses to be filled in admin. */
+const BRANCHES = ["Faridabad", "Noida", "Pune"];
+
 const WHY = {
   whyEyebrow: "Why Sahab India",
   whyTitle: "An agency that behaves like your in-house team",
@@ -89,12 +133,14 @@ async function main() {
   // follows in code, wherever an editor has since moved that one. Without
   // this it would take its index as an order and tie with whatever holds it.
   for (const [index, section] of HOME_SECTIONS.entries()) {
-    if (index === 0 || (await prisma.homeSection.findUnique({ where: { key: section.key } }))) continue;
-    const before = await prisma.homeSection.findUnique({ where: { key: HOME_SECTIONS[index - 1].key } });
-    if (!before) continue;
-    await prisma.homeSection.updateMany({ where: { order: { gt: before.order } }, data: { order: { increment: 1 } } });
-    await prisma.homeSection.create({ data: { key: section.key, label: section.label, order: before.order + 1 } });
-    console.log(`sections: added ${section.key} after ${before.key}`);
+    if (await prisma.homeSection.findUnique({ where: { key: section.key } })) continue;
+    // Straight after the section it follows in code; first in code means top.
+    const before = index === 0 ? null : await prisma.homeSection.findUnique({ where: { key: HOME_SECTIONS[index - 1].key } });
+    if (index > 0 && !before) continue;
+    const order = before ? before.order + 1 : 0;
+    await prisma.homeSection.updateMany({ where: { order: { gte: order } }, data: { order: { increment: 1 } } });
+    await prisma.homeSection.create({ data: { key: section.key, label: section.label, order } });
+    console.log(`sections: added ${section.key} ${before ? `after ${before.key}` : "at the top"}`);
   }
 
   for (const [index, section] of HOME_SECTIONS.entries()) {
@@ -143,6 +189,20 @@ async function main() {
     console.log(`popups: seeded ${POPUPS.length}`);
   } else {
     console.log(`popups: ${popups} already present, left alone`);
+  }
+
+  // ---------------------------------------------- banners, branches, places
+  if ((await prisma.offerBanner.count()) === 0) {
+    await prisma.offerBanner.createMany({ data: BANNERS.map((b, order) => ({ ...b, order })) });
+    console.log(`banners: seeded ${BANNERS.length}`);
+  }
+  if ((await prisma.branch.count()) === 0) {
+    await prisma.branch.createMany({ data: BRANCHES.map((name, order) => ({ name, order })) });
+    console.log(`branches: seeded ${BRANCHES.length} (addresses to fill in admin)`);
+  }
+  if ((await prisma.locationPage.count()) === 0) {
+    await prisma.locationPage.createMany({ data: LOCATIONS.map((l, order) => ({ ...l, order })) });
+    console.log(`location pages: seeded ${LOCATIONS.length}`);
   }
 
   // ------------------------------------------------------- why-us block

@@ -5,6 +5,7 @@ import { requireModule } from "@/lib/auth";
 import { canEdit } from "@/lib/permissions";
 import { saveEvent } from "@/app/admin/actions/events";
 import { Badge, Card, EmptyState, PageHeader, inputClass } from "@/components/admin/ui";
+import { DataTools } from "@/components/admin/DataTools";
 import { formatDate, formatMoney } from "@/lib/utils";
 
 const STAGE_TONE = { BRIEF: "muted", PLANNING: "neutral", PROMOTION: "warn", LIVE: "success", COMPLETED: "success", CANCELLED: "muted" } as const;
@@ -31,6 +32,8 @@ export default async function EventsPage() {
   return (
     <>
       <PageHeader title="Events" description="Event briefs, budgets, vendors, sponsors, registrations and post-event reporting." />
+
+      <DataTools dataset="events" showDateRange={false} statuses={false} />
 
       {editable ? (
         <Card title="New event" className="mb-6">

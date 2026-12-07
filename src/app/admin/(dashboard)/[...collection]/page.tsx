@@ -45,7 +45,9 @@ export default async function CollectionPage({ params }: Params) {
       .map((r) => ({ value: r.id, label: `${r.label} (${String(r.location).replace("_", " ")})` }));
   }
 
-  const dataset = DATASETS_BY_SLUG[slug];
+  // A hand-written dataset where one exists; otherwise the generic one built
+  // from the collection's own fields, so every list can import and export.
+  const dataset = DATASETS_BY_SLUG[slug] ?? `collection:${slug}`;
 
   return (
     <CollectionManager

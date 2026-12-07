@@ -18,6 +18,7 @@ import { PostCard } from "@/components/sections/PostCard";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { VideoCarousel } from "@/components/sections/VideoCarousel";
 import { Carousel } from "@/components/ui/Carousel";
+import { CategoryStrip, FestivalSection, OfferBanners } from "@/components/sections/HomeStrips";
 import { JsonLd } from "@/components/JsonLd";
 import {
   getClientLogos,
@@ -26,6 +27,8 @@ import {
   getHighlights,
   getHomeSections,
   getIndustries,
+  getOfferBanners,
+  getFestivalPosts,
   getPosts,
   getProcessSteps,
   getProjects,
@@ -68,6 +71,9 @@ export default async function HomePage() {
     videos,
     highlights,
     industries,
+    offerBanners,
+    festivals,
+    allServices,
     sectionRows,
   ] = await Promise.all([
     getSettings(),
@@ -83,6 +89,9 @@ export default async function HomePage() {
     getVideoSlides(),
     getHighlights(),
     getIndustries(),
+    getOfferBanners(),
+    getFestivalPosts(),
+    getServices(),
     getHomeSections(),
   ]);
 
@@ -113,6 +122,17 @@ export default async function HomePage() {
       ];
 
   const bands: Partial<Record<HomeSectionKey, Band>> = {
+    categories: allServices.length
+      ? {
+          self: true,
+          node: <CategoryStrip services={allServices.map((x) => ({ id: x.id, slug: x.slug, title: x.title, icon: x.icon }))} />,
+        }
+      : undefined,
+
+    offers: offerBanners.length ? { self: true, node: <OfferBanners banners={offerBanners} /> } : undefined,
+
+    festivals: festivals.length ? { node: <FestivalSection posts={festivals} /> } : undefined,
+
     hero: {
       self: true,
       node: (
@@ -223,8 +243,10 @@ export default async function HomePage() {
       node: (
         <Container size="wide">
           <div className="grid items-center gap-14 lg:grid-cols-2">
-            <div className="relative">
-              <div className="overflow-hidden rounded-3xl border border-navy-900/10 bg-navy-950 p-10 shadow-brand">
+            <div className="relative" data-reveal="zoom">
+              {/* Gold frame offset behind the panel, for depth. */}
+              <span aria-hidden className="absolute -left-4 -top-4 hidden h-full w-full rounded-3xl border-2 border-gold-400/40 lg:block" />
+              <div className="relative overflow-hidden rounded-3xl border border-navy-900/10 bg-navy-950 p-10 shadow-brand">
                 {/* An uploaded picture fills the panel; the brand lockup is the
                     fallback and keeps its own breathing room inside it. */}
                 {settings.whyImage ? (
@@ -269,16 +291,22 @@ export default async function HomePage() {
               />
 
               {highlights.length ? (
-                <ul className="mt-10 grid gap-6 sm:grid-cols-2">
-                  {highlights.map((item) => (
-                    <li key={item.id} className="flex gap-4">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-gold-500/15 text-gold-700">
+                <ul data-reveal="stagger" className="mt-10 grid gap-4 sm:grid-cols-2">
+                  {highlights.map((item, i) => (
+                    <li
+                      key={item.id}
+                      className="group relative overflow-hidden rounded-2xl border border-navy-900/10 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-gold-400/70 hover:shadow-brand"
+                    >
+                      {/* Gold wash that rises on hover. */}
+                      <span aria-hidden className="absolute inset-x-0 bottom-0 h-0 bg-gradient-to-t from-gold-50 to-transparent transition-all duration-500 group-hover:h-full" />
+                      <span aria-hidden className="absolute right-4 top-3 font-display text-4xl text-navy-900/[0.06]">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="relative grid size-11 place-items-center rounded-xl bg-navy-900 text-gold-400 transition-colors group-hover:bg-gold-500 group-hover:text-navy-950">
                         <Icon name={item.icon} className="size-5" />
                       </span>
-                      <div>
-                        <h3 className="text-base font-semibold text-navy-900">{item.title}</h3>
-                        <p className="mt-1 text-sm leading-relaxed text-slate-600">{item.description}</p>
-                      </div>
+                      <h3 className="relative mt-4 text-base font-semibold text-navy-900">{item.title}</h3>
+                      <p className="relative mt-1.5 text-sm leading-relaxed text-slate-600">{item.description}</p>
                     </li>
                   ))}
                 </ul>

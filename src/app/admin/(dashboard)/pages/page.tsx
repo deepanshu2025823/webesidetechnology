@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { deletePage } from "@/app/admin/actions/content";
 import { Badge, EmptyState, PageHeader } from "@/components/admin/ui";
 import { DeleteRowButton } from "@/components/admin/DeleteRowButton";
+import { DataTools } from "@/components/admin/DataTools";
 import { formatDate } from "@/lib/utils";
 
 export default async function PagesAdminPage() {
@@ -23,6 +24,8 @@ export default async function PagesAdminPage() {
           </Link>
         }
       />
+
+      <DataTools dataset="pages" showDateRange={false} statuses={false} />
 
       {pages.length === 0 ? (
         <EmptyState title="No pages yet" description="Create pages such as Privacy Policy or Terms & Conditions." />

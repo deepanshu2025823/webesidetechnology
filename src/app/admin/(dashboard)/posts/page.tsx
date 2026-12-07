@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { deletePost } from "@/app/admin/actions/content";
 import { Badge, EmptyState, PageHeader } from "@/components/admin/ui";
 import { DeleteRowButton } from "@/components/admin/DeleteRowButton";
+import { DataTools } from "@/components/admin/DataTools";
 import { formatDate } from "@/lib/utils";
 
 export default async function PostsAdminPage() {
@@ -26,6 +27,8 @@ export default async function PostsAdminPage() {
           </Link>
         }
       />
+
+      <DataTools dataset="posts" showDateRange={false} statuses={false} />
 
       {posts.length === 0 ? (
         <EmptyState

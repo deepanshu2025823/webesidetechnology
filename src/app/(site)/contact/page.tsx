@@ -4,8 +4,9 @@ import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/site/PageHero";
 import { ContactForm } from "@/components/site/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
-import { getServices, getSettings } from "@/lib/queries";
+import { getBranches, getServices, getSettings } from "@/lib/queries";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
+import { BranchesSection } from "@/components/sections/Branches";
 import { absoluteUrl } from "@/lib/utils";
 
 export async function generateMetadata() {
@@ -31,7 +32,7 @@ function readTopic(raw: string | string[] | undefined) {
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {
   const topic = readTopic((await searchParams).topic);
-  const [settings, services] = await Promise.all([getSettings(), getServices()]);
+  const [settings, services, branches] = await Promise.all([getSettings(), getServices(), getBranches()]);
 
   const address = [settings.addressLine, settings.city, settings.state, settings.postalCode, settings.country]
     .filter(Boolean)
@@ -46,7 +47,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
       href: `https://wa.me/${settings.whatsapp.replace(/[^\d]/g, "")}`,
     },
     settings.email && { icon: Mail, label: "Email", value: settings.email, href: `mailto:${settings.email}` },
-    address && { icon: MapPin, label: "Office", value: address, href: null },
+    // With branches listed they get their own section below; until then, the one address.
+    !branches.length && address && { icon: MapPin, label: "Office", value: address, href: null },
     settings.workingHours && { icon: Clock, label: "Hours", value: settings.workingHours, href: null },
   ].filter(Boolean) as { icon: typeof Phone; label: string; value: string; href: string | null }[];
 
@@ -153,6 +155,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           </div>
         </Container>
       </section>
+      <BranchesSection branches={branches} />
     </>
   );
 }

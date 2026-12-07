@@ -7,6 +7,7 @@ import { ChevronDown, Menu, Phone, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/site/Logo";
 import { buttonClass } from "@/components/ui/Button";
+import { ServiceMenu, type MenuCategory } from "@/components/site/ServiceMenu";
 import { cn } from "@/lib/utils";
 
 export type NavNode = {
@@ -24,6 +25,7 @@ export function Header({
   phone,
   ctaLabel,
   ctaUrl,
+  serviceMenu = [],
 }: {
   nav: NavNode[];
   /** Full lockup for a dark surface; the header sizes it by height. */
@@ -32,6 +34,8 @@ export function Header({
   phone: string;
   ctaLabel: string;
   ctaUrl: string;
+  /** Service categories for the Services menu; empty keeps the plain list. */
+  serviceMenu?: MenuCategory[];
 }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -61,6 +65,7 @@ export function Header({
     };
   }, [open]);
 
+  const isServices = (item: NavNode) => item.url === "/services" || item.label.toLowerCase() === "services";
   const isActive = (url: string) => (url === "/" ? pathname === "/" : pathname.startsWith(url));
 
   return (
@@ -90,7 +95,15 @@ export function Header({
                     {item.label}
                     <ChevronDown className="size-4 transition-transform group-hover:rotate-180" aria-hidden />
                   </button>
-                  <div className="invisible absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div
+                    className={cn(
+                      "invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100",
+                      !(isServices(item) && serviceMenu.length) && "w-64",
+                    )}
+                  >
+                    {isServices(item) && serviceMenu.length ? (
+                      <ServiceMenu categories={serviceMenu} variant="desktop" />
+                    ) : (
                     <ul className="overflow-hidden rounded-2xl border border-navy-100 bg-white p-2 shadow-brand">
                       {item.children.map((child) => (
                         <li key={child.id}>
@@ -103,6 +116,7 @@ export function Header({
                         </li>
                       ))}
                     </ul>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -173,7 +187,9 @@ export function Header({
                       aria-hidden
                     />
                   </button>
-                  {openGroup === item.id ? (
+                  {openGroup === item.id && isServices(item) && serviceMenu.length ? (
+                    <ServiceMenu categories={serviceMenu} variant="mobile" />
+                  ) : openGroup === item.id ? (
                     <ul className="flex flex-col gap-0.5 pb-2 pl-4">
                       {item.children.map((child) => (
                         <li key={child.id}>

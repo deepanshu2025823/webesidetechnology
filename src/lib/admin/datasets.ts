@@ -4,6 +4,7 @@ import { nextCode } from "@/lib/admin/sequence";
 import { parseAmount, parseDate, parseEnum, pick } from "@/lib/admin/csv";
 import type { FieldKey, ModuleKey } from "@/lib/permissions";
 import { slugify } from "@/lib/utils";
+import { getCollection, type Field } from "@/lib/admin/collections";
 import { parseVideo } from "@/lib/video";
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -1305,7 +1306,370 @@ export const DATASETS: Record<string, Dataset> = {
 };
 
 export function getDataset(key: string): Dataset | undefined {
-  return DATASETS[key];
+  return DATASETS[key] ?? TABLE_DATASETS[key] ?? (key.startsWith("collection:") ? collectionDataset(key.slice("collection:".length)) : undefined);
+}
+
+// ------------------------------------------------------ simple table lists
+
+type Col = {
+  label: string;
+  field: string;
+  kind?: "text" | "number" | "bool" | "date" | "enum";
+  values?: readonly string[];
+  required?: boolean;
+  example?: string;
+  /** Exported only; the importer never writes it. */
+  readOnly?: boolean;
+};
+
+/**
+ * Import and export for a plain table from a column list. Rows match an
+ * existing record on `match` (a unique field) and update it; anything else is
+ * created with `defaults` filling the columns the sheet does not carry.
+ */
+function tableDataset(spec: {
+  key: string;
+  label: string;
+  description: string;
+  module: ModuleKey;
+  model: string;
+  match: string;
+  columns: Col[];
+  defaults?: Record<string, unknown>;
+  orderBy?: Record<string, "asc" | "desc">;
+  /** Relations to load for the export. */
+  include?: Record<string, unknown>;
+  /** Last word on a row before it is saved: look-ups, generated values. */
+  prepare?: (data: Record<string, unknown>, row: Record<string, string>) => Promise<string | void> | string | void;
+  exportValue?: (record: Record<string, unknown>, col: Col) => unknown;
+}): Dataset {
+  type Row = Record<string, unknown> & { id: string };
+  const delegate = () => (prisma as unknown as Record<string, Record<string, (args: unknown) => Promise<unknown>>>)[spec.model];
+  const writable = spec.columns.filter((c) => !c.readOnly);
+
+  const read = (c: Col, raw: string): unknown => {
+    const value = raw.trim();
+    switch (c.kind) {
+      case "number":
+        return Number(value.replace(/[^\d.-]/g, "")) || 0;
+      case "bool":
+        return YES.test(value);
+      case "date":
+        return parseDate(value);
+      case "enum":
+        return parseEnum(value, c.values ?? [], (c.values ?? [""])[0]);
+      default:
+        return value;
+    }
+  };
+
+  return {
+    key: spec.key,
+    label: spec.label,
+    description: spec.description,
+    module: spec.module,
+    searchHint: `Search ${spec.label.toLowerCase()}…`,
+    importer: {
+      fields: writable.map((c) => ({
+        column: c.label,
+        example: c.example ?? "",
+        required: c.required,
+        note: c.kind === "enum" ? `One of: ${c.values?.join(", ")}.` : c.kind === "date" ? "YYYY-MM-DD." : undefined,
+      })),
+      async run(rows) {
+        const outcome: ImportOutcome = { created: 0, updated: 0, skipped: 0, errors: [] };
+        for (const [i, row] of rows.entries()) {
+          const line = i + 2;
+          if (blank(row)) {
+            outcome.skipped += 1;
+            continue;
+          }
+          const data: Record<string, unknown> = {};
+          const missing: string[] = [];
+          for (const c of writable) {
+            const raw = pick(row, c.label, c.field);
+            if (!raw && c.required) missing.push(c.label);
+            if (raw) data[c.field] = read(c, raw);
+          }
+          if (missing.length) {
+            outcome.errors.push(`Row ${line}: ${missing.join(", ")} ${missing.length === 1 ? "is" : "are"} required.`);
+            continue;
+          }
+          const problem = await spec.prepare?.(data, row);
+          if (problem) {
+            outcome.errors.push(`Row ${line}: ${problem}`);
+            continue;
+          }
+          try {
+            const key = data[spec.match];
+            const existing = key ? ((await delegate().findFirst({ where: { [spec.match]: key } })) as Row | null) : null;
+            if (existing) {
+              await delegate().update({ where: { id: existing.id }, data });
+              outcome.updated += 1;
+            } else {
+              await delegate().create({ data: { ...spec.defaults, ...data } });
+              outcome.created += 1;
+            }
+          } catch {
+            outcome.errors.push(`Row ${line}: could not be saved - check the values.`);
+          }
+        }
+        return outcome;
+      },
+    },
+    async fetch(filters) {
+      const rows = (await delegate().findMany({
+        orderBy: spec.orderBy ?? { createdAt: "desc" },
+        take: EXPORT_LIMIT,
+        ...(spec.include ? { include: spec.include } : {}),
+      })) as Row[];
+      const q = filters.q?.toLowerCase();
+      const shown = q ? rows.filter((r) => spec.columns.some((c) => String(r[c.field] ?? "").toLowerCase().includes(q))) : rows;
+      return {
+        headers: spec.columns.map((c) => c.label),
+        rows: shown.map((r) => spec.columns.map((c) => text(spec.exportValue ? spec.exportValue(r, c) : r[c.field]))),
+        stats: [{ label: "Records", value: String(shown.length) }],
+      };
+    },
+  };
+}
+
+const CONTENT = ["DRAFT", "PUBLISHED", "ARCHIVED"] as const;
+
+/** Lists with a page of their own rather than a collection, given the same file tools. */
+const TABLE_DATASETS: Record<string, Dataset> = {
+  posts: tableDataset({
+    key: "posts",
+    label: "Blog posts",
+    description: "Articles on the blog.",
+    module: "website",
+    model: "post",
+    match: "slug",
+    columns: [
+      { label: "Title", field: "title", required: true, example: "How much should a website cost?" },
+      { label: "Slug", field: "slug", example: "website-cost-india" },
+      { label: "Category", field: "categoryId", example: "Web Development" },
+      { label: "Excerpt", field: "excerpt" },
+      { label: "Content", field: "content", example: "<p>Article body - HTML or plain text.</p>" },
+      { label: "Cover Image", field: "coverImage", example: "https://…/cover.jpg" },
+      { label: "Status", field: "status", kind: "enum", values: CONTENT, example: "DRAFT" },
+      { label: "Featured", field: "isFeatured", kind: "bool", example: "No" },
+      { label: "Published", field: "publishedAt", kind: "date", example: "2026-12-01" },
+      { label: "Meta Title", field: "metaTitle" },
+      { label: "Meta Description", field: "metaDescription" },
+      { label: "Meta Keywords", field: "metaKeywords" },
+    ],
+    defaults: { excerpt: "", content: "", metaDescription: "", metaKeywords: "", status: "DRAFT" },
+    orderBy: { publishedAt: "desc" },
+    async prepare(data) {
+      data.slug = slugify(String(data.slug || data.title || ""));
+      if (data.categoryId) {
+        // A sheet names the category; the post stores its id.
+        const name = String(data.categoryId);
+        const category = await prisma.postCategory.findFirst({ where: { OR: [{ name }, { slug: slugify(name) }] } });
+        if (!category) return `no blog category called "${name}".`;
+        data.categoryId = category.id;
+      }
+      if (data.status === "PUBLISHED" && !data.publishedAt) data.publishedAt = new Date();
+    },
+    include: { category: { select: { name: true } } },
+    exportValue: (r, c) => (c.field === "categoryId" ? (r.category as { name?: string } | null)?.name : r[c.field]),
+  }),
+
+  pages: tableDataset({
+    key: "pages",
+    label: "Pages",
+    description: "Content pages such as policies.",
+    module: "website",
+    model: "page",
+    match: "slug",
+    columns: [
+      { label: "Title", field: "title", required: true, example: "Refund Policy" },
+      { label: "Slug", field: "slug", example: "refund-policy" },
+      { label: "Hero Title", field: "heroTitle" },
+      { label: "Hero Subtitle", field: "heroSubtitle" },
+      { label: "Content", field: "content", example: "<p>Page body.</p>" },
+      { label: "Status", field: "status", kind: "enum", values: CONTENT, example: "PUBLISHED" },
+      { label: "In Sitemap", field: "showInSitemap", kind: "bool", example: "Yes" },
+      { label: "Meta Title", field: "metaTitle" },
+      { label: "Meta Description", field: "metaDescription" },
+      { label: "Meta Keywords", field: "metaKeywords" },
+    ],
+    defaults: { heroSubtitle: "", content: "", metaDescription: "", metaKeywords: "" },
+    orderBy: { title: "asc" },
+    prepare(data) {
+      data.slug = slugify(String(data.slug || data.title || ""));
+    },
+  }),
+
+  events: tableDataset({
+    key: "events",
+    label: "Events",
+    description: "Events the agency plans and runs.",
+    module: "events",
+    model: "event",
+    match: "name",
+    columns: [
+      { label: "Name", field: "name", required: true, example: "Product launch, Noida" },
+      { label: "Start Date", field: "startDate", kind: "date", required: true, example: "2027-01-15" },
+      { label: "End Date", field: "endDate", kind: "date" },
+      { label: "Venue", field: "venue" },
+      { label: "Budget", field: "budget", kind: "number", example: "150000" },
+      { label: "Objectives", field: "objectives" },
+    ],
+    orderBy: { startDate: "desc" },
+    prepare(data) {
+      if (data.startDate === null) return "start date is not a date (use YYYY-MM-DD).";
+    },
+  }),
+
+  partners: tableDataset({
+    key: "partners",
+    label: "Referral partners",
+    description: "People and companies who refer clients.",
+    module: "partners",
+    model: "partner",
+    match: "email",
+    columns: [
+      { label: "Name", field: "name", required: true, example: "Rohit Sharma" },
+      { label: "Email", field: "email", example: "rohit@acme.in" },
+      { label: "Phone", field: "phone", example: "+91 98765 43210" },
+      { label: "Company", field: "company" },
+      { label: "Referral Code", field: "referralCode", example: "ROHIT10" },
+      { label: "Active", field: "isActive", kind: "bool", example: "Yes" },
+      { label: "Notes", field: "notes" },
+    ],
+    async prepare(data) {
+      if (data.email) data.email = String(data.email).toLowerCase();
+      if (!data.referralCode && !(data.email && (await prisma.partner.findFirst({ where: { email: String(data.email) } })))) {
+        // Every partner needs a code; make one from the name when the sheet has none.
+        data.referralCode = `${slugify(String(data.name)).replace(/-/g, "").slice(0, 8).toUpperCase()}${Math.floor(100 + Math.random() * 900)}`;
+      }
+    },
+  }),
+};
+
+// ------------------------------------------------- any declarative collection
+
+const YES = /^(yes|y|true|1|on)$/i;
+
+/**
+ * Import and export for every admin list defined in collections.ts, built from
+ * its own field definitions: the CSV columns are the field labels, values are
+ * read back by type, and a row updates the entry with the same slug (or, with
+ * no slug, the same title) rather than adding a duplicate. "Bulk upload in
+ * every tab" without a hand-written importer per list.
+ */
+function collectionDataset(slug: string): Dataset | undefined {
+  const collection = getCollection(slug);
+  if (!collection) return undefined;
+
+  type Row = Record<string, unknown> & { id: string };
+  const delegate = (prisma as unknown as Record<string, Record<string, (args: unknown) => Promise<unknown>>>)[collection.model];
+  if (!delegate) return undefined;
+  const fields = collection.fields;
+  const keyField = fields.find((f) => f.name === "slug") ?? fields.find((f) => f.name === collection.titleField);
+
+  const toText = (field: Field, value: unknown) => {
+    if (value === null || value === undefined) return "";
+    if (field.type === "boolean") return value ? "Yes" : "No";
+    if (field.type === "taglist") return Array.isArray(value) ? value.join("; ") : "";
+    if (field.type === "date") return value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10);
+    if (field.type === "select") return field.options?.find((o) => o.value === String(value))?.label ?? String(value);
+    return String(value);
+  };
+
+  const fromText = (field: Field, raw: string): unknown => {
+    const value = raw.trim();
+    switch (field.type) {
+      case "boolean":
+        return value ? YES.test(value) : (field.defaultValue ?? false);
+      case "number":
+        return value ? Number(value.replace(/[^\d.-]/g, "")) || 0 : (field.defaultValue ?? 0);
+      case "taglist":
+        return value ? value.split(/[;|\n]/).map((v) => v.trim()).filter(Boolean) : [];
+      case "date":
+        return value ? parseDate(value) : null;
+      case "select": {
+        // Either the stored value or the label people see in the form.
+        const option = field.options?.find((o) => o.value.toLowerCase() === value.toLowerCase() || o.label.toLowerCase() === value.toLowerCase());
+        if (field.name.endsWith("Id")) return value || null;
+        return option?.value ?? (value || field.defaultValue || "");
+      }
+      default:
+        return value;
+    }
+  };
+
+  return {
+    key: `collection:${slug}`,
+    label: collection.title,
+    description: collection.description,
+    module: (collection.module ?? "website") as ModuleKey,
+    searchHint: `Search ${collection.title.toLowerCase()}…`,
+    ...(collection.canCreate === false
+      ? {}
+      : {
+          importer: {
+            fields: fields.map((f) => ({
+              column: f.label,
+              example: f.placeholder ?? (f.type === "boolean" ? "Yes" : f.defaultValue !== undefined ? String(f.defaultValue) : ""),
+              required: f.required,
+              note: f.type === "taglist" ? "Separate entries with semicolons." : f.options ? `One of: ${f.options.map((o) => o.label).join(", ")}.` : undefined,
+            })),
+            async run(rows) {
+              const outcome: ImportOutcome = { created: 0, updated: 0, skipped: 0, errors: [] };
+              for (const [i, row] of rows.entries()) {
+                const line = i + 2;
+                if (blank(row)) {
+                  outcome.skipped += 1;
+                  continue;
+                }
+                const data: Record<string, unknown> = {};
+                const missing: string[] = [];
+                for (const f of fields) {
+                  const raw = pick(row, f.label, f.name);
+                  if (!raw && f.required) missing.push(f.label);
+                  // A blank optional cell leaves an existing value alone.
+                  if (raw || f.type === "boolean" || f.type === "number") data[f.name] = fromText(f, raw);
+                }
+                if (missing.length) {
+                  outcome.errors.push(`Row ${line}: ${missing.join(", ")} ${missing.length === 1 ? "is" : "are"} required.`);
+                  continue;
+                }
+                if ("slug" in data && data.slug) data.slug = slugify(String(data.slug));
+                try {
+                  const key = keyField ? data[keyField.name] : undefined;
+                  const existing = key ? ((await delegate.findFirst({ where: { [keyField!.name]: key } })) as Row | null) : null;
+                  if (existing) {
+                    await delegate.update({ where: { id: existing.id }, data });
+                    outcome.updated += 1;
+                  } else {
+                    // Fields the sheet left out take their form defaults.
+                    for (const f of fields) if (!(f.name in data) && f.defaultValue !== undefined) data[f.name] = f.defaultValue;
+                    await delegate.create({ data });
+                    outcome.created += 1;
+                  }
+                } catch {
+                  outcome.errors.push(`Row ${line}: could not be saved - check the values.`);
+                }
+              }
+              return outcome;
+            },
+          },
+        }),
+    // No sensitive fields live in these lists, so nothing is filtered by viewer.
+    async fetch(filters) {
+      const rows = (await delegate.findMany({ orderBy: collection.orderBy ?? { id: "asc" }, take: EXPORT_LIMIT })) as Row[];
+      const q = filters.q?.toLowerCase();
+      const shown = q ? rows.filter((r) => fields.some((f) => String(r[f.name] ?? "").toLowerCase().includes(q))) : rows;
+      return {
+        headers: fields.map((f) => f.label),
+        rows: shown.map((r) => fields.map((f) => toText(f, r[f.name]))),
+        stats: [{ label: "Records", value: String(shown.length) }],
+      };
+    },
+  };
 }
 
 /** Read the filter set the toolbar puts in the URL. */

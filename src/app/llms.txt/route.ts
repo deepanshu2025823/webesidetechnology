@@ -1,4 +1,4 @@
-import { getPosts, getProjects, getServices, getSettings } from "@/lib/queries";
+import { getLocationPages, getPosts, getProjects, getServices, getSettings } from "@/lib/queries";
 import { absoluteUrl } from "@/lib/utils";
 
 /**
@@ -16,11 +16,12 @@ const link = (title: string, path: string, note?: string | null) =>
   `- [${line(title)}](${absoluteUrl(path)})${line(note) ? `: ${line(note)}` : ""}`;
 
 export async function GET() {
-  const [s, services, projects, posts] = await Promise.all([
+  const [s, services, projects, posts, locations] = await Promise.all([
     getSettings(),
     getServices(),
     getProjects(),
     getPosts({ take: 30 }),
+    getLocationPages(),
   ]);
 
   const contact = [
@@ -51,6 +52,7 @@ export async function GET() {
     ...(services.length ? ["## Services", "", ...services.map((x) => link(x.title, `/services/${x.slug}`, x.shortDescription)), ""] : []),
     ...(projects.length ? ["## Case studies", "", ...projects.map((x) => link(x.title, `/portfolio/${x.slug}`, x.summary)), ""] : []),
     ...(posts.length ? ["## Articles", "", ...posts.map((x) => link(x.title, `/blog/${x.slug}`, x.excerpt)), ""] : []),
+    ...(locations.length ? ["## Locations served", "", ...locations.map((x) => link(x.region, `/locations/${x.slug}`, x.intro)), ""] : []),
     "## Optional",
     "",
     link("Sitemap", "/sitemap.xml", "Every public page"),

@@ -11,6 +11,8 @@
 export type SectionSpacing = "NONE" | "COMPACT" | "NORMAL" | "ROOMY";
 
 export type HomeSectionKey =
+  | "categories"
+  | "offers"
   | "hero"
   | "logos"
   | "brand"
@@ -21,6 +23,7 @@ export type HomeSectionKey =
   | "process"
   | "portfolio"
   | "testimonials"
+  | "festivals"
   | "blog"
   | "faq"
   | "cta";
@@ -33,6 +36,8 @@ export type SectionDefinition = {
 };
 
 export const HOME_SECTIONS: SectionDefinition[] = [
+  { key: "categories", label: "Service strip", note: "The scrolling row of service icons just under the header." },
+  { key: "offers", label: "Offer banners", note: "The banner carousel. Edit the slides under Offer banners." },
   { key: "hero", label: "Hero slides", note: "The rotating headline block at the top." },
   { key: "logos", label: "Client logos", note: "The scrolling strip of client marks." },
   { key: "brand", label: "Brand philosophy", note: "The illustrated BRAND headline." },
@@ -43,6 +48,7 @@ export const HOME_SECTIONS: SectionDefinition[] = [
   { key: "process", label: "Process steps", note: "The 'how we work' timeline." },
   { key: "portfolio", label: "Case studies", note: "Featured case studies." },
   { key: "testimonials", label: "Testimonials", note: "Client quotes on the dark band." },
+  { key: "festivals", label: "Festival greetings", note: "Festival creatives. Hidden automatically when there are none." },
   { key: "blog", label: "Latest writing", note: "The three most recent published posts." },
   { key: "faq", label: "FAQs", note: "General questions, and the FAQ structured data." },
   { key: "cta", label: "Closing call to action", note: "The gold band above the footer." },
