@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Gift } from "lucide-react";
 import { getServices } from "@/lib/queries";
+import { servicePath } from "@/lib/service-url";
 
 /**
  * Promotional cards for the sidebar of detail pages - services, case studies
@@ -38,7 +39,7 @@ export async function SideAds({ exclude, limit = 2 }: { exclude?: string[]; limi
       {services.map((s) => (
         <Link
           key={s.id}
-          href={`/services/${s.slug}`}
+          href={servicePath(s.slug)}
           className="group block overflow-hidden rounded-2xl border border-navy-900/10 bg-white transition-all hover:-translate-y-0.5 hover:border-gold-400/60 hover:shadow-brand"
         >
           <div className="relative aspect-[16/9]">

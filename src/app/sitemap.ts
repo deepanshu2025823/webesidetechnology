@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/utils";
+import { servicePath } from "@/lib/service-url";
 
 // Built per request from the local database, so it always matches the site.
 export const dynamic = "force-dynamic";
@@ -56,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ]
       : []),
     ...services.map((s) => ({
-      url: absoluteUrl(`/services/${s.slug}`),
+      url: absoluteUrl(servicePath(s.slug)),
       lastModified: s.updatedAt,
       changeFrequency: "monthly" as const,
       priority: 0.85,

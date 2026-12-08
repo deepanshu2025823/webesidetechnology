@@ -13,6 +13,7 @@ import { getLocationPage, getLocationPages, getServices, getSettings } from "@/l
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { staticParams } from "@/lib/build-safe";
 import { absoluteUrl } from "@/lib/utils";
+import { servicePath } from "@/lib/service-url";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -70,7 +71,7 @@ export default async function LocationPage({ params }: Params) {
             name: `${settings.siteName} services`,
             itemListElement: services.map((s) => ({
               "@type": "Offer",
-              itemOffered: { "@type": "Service", name: s.title, url: absoluteUrl(`/services/${s.slug}`) },
+              itemOffered: { "@type": "Service", name: s.title, url: absoluteUrl(servicePath(s.slug)) },
             })),
           },
         }}

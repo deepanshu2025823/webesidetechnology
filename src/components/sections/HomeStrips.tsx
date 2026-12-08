@@ -6,6 +6,7 @@ import { Carousel } from "@/components/ui/Carousel";
 import { Icon } from "@/components/ui/Icon";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
+import { servicePath } from "@/lib/service-url";
 
 /**
  * The row of service icons straight under the header, like a marketplace's
@@ -26,7 +27,7 @@ export function CategoryStrip({ services }: { services: { id: string; slug: stri
           {services.map((s) => (
             <Link
               key={s.id}
-              href={`/services/${s.slug}`}
+              href={servicePath(s.slug)}
               className="group flex w-20 flex-col items-center gap-2 rounded-2xl px-1 py-2 text-center transition-colors hover:bg-gold-50 sm:w-24"
             >
               <span className="grid size-12 place-items-center rounded-full bg-navy-900 text-gold-400 shadow-sm transition-all group-hover:-translate-y-0.5 group-hover:bg-gold-500 group-hover:text-navy-950 sm:size-14">

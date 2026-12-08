@@ -10,6 +10,7 @@ import { Repeater } from "@/components/admin/Repeater";
 import { TagListInput } from "@/components/admin/TagListInput";
 import { SeoFields } from "@/components/admin/SeoFields";
 import { SlugField } from "@/components/admin/SlugField";
+import { servicePath } from "@/lib/service-url";
 
 type ServiceValue = {
   id: string;
@@ -71,7 +72,7 @@ export function ServiceForm({
               </FieldWrap>
 
               <div className="sm:col-span-2">
-                <SlugField prefix="/services/" defaultValue={service?.slug} titleValue={title} />
+                <SlugField prefix="/" defaultValue={service?.slug} titleValue={title} />
               </div>
 
               <FieldWrap
@@ -211,7 +212,7 @@ export function ServiceForm({
           </Card>
 
           <SeoFields
-            path={`/services/${service?.slug ?? ""}`}
+            path={servicePath(service?.slug ?? "")}
             defaults={{
               metaTitle: service?.metaTitle,
               metaDescription: service?.metaDescription,

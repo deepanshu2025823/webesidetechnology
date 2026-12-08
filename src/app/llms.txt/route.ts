@@ -1,5 +1,6 @@
 import { getLocationPages, getPosts, getProjects, getServices, getSettings } from "@/lib/queries";
 import { absoluteUrl } from "@/lib/utils";
+import { servicePath } from "@/lib/service-url";
 
 /**
  * /llms.txt — a plain Markdown map of the site for AI search engines and
@@ -50,7 +51,7 @@ export async function GET() {
     link("Cost calculator", "/cost-calculator", "Estimate a project's price"),
     link("Blog", "/blog", "Guides on websites, SEO and paid media"),
     "",
-    ...(services.length ? ["## Services", "", ...services.map((x) => link(x.title, `/services/${x.slug}`, x.shortDescription)), ""] : []),
+    ...(services.length ? ["## Services", "", ...services.map((x) => link(x.title, servicePath(x.slug), x.shortDescription)), ""] : []),
     ...(projects.length ? ["## Case studies", "", ...projects.map((x) => link(x.title, `/portfolio/${x.slug}`, x.summary)), ""] : []),
     ...(posts.length ? ["## Articles", "", ...posts.map((x) => link(x.title, `/blog/${x.slug}`, x.excerpt)), ""] : []),
     ...(locations.length ? ["## Locations served", "", ...locations.map((x) => link(x.region, `/locations/${x.slug}`, x.intro)), ""] : []),

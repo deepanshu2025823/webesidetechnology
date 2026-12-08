@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
+import { servicePath } from "@/lib/service-url";
 
 export type MenuCategory = {
   id: string;
@@ -59,7 +60,7 @@ export function ServiceMenu({ categories, variant }: { categories: MenuCategory[
         {current.services.map((s) => (
           <li key={s.id}>
             <Link
-              href={`/services/${s.slug}`}
+              href={servicePath(s.slug)}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
                 desktop ? "text-navy-800 hover:bg-gold-50 hover:text-gold-800" : "text-navy-200 hover:text-gold-300",

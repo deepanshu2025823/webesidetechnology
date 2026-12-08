@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
+import { servicePath } from "@/lib/service-url";
 
 export type ServiceItem = {
   id: string;
@@ -32,7 +33,7 @@ export function ServiceGrid({ services, columns = 3 }: { services: ServiceItem[]
 export function ServiceCard({ service }: { service: ServiceItem }) {
   return (
     <Link
-      href={`/services/${service.slug}`}
+      href={servicePath(service.slug)}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-navy-900/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-gold-400/60 hover:shadow-brand"
     >
       {/* Picture on top, icon as a badge on its edge, so a service is
