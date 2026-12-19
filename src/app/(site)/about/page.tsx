@@ -93,11 +93,12 @@ export default async function AboutPage() {
             <aside className="lg:col-span-5">
               <div className="overflow-hidden rounded-3xl border border-navy-900/10 bg-navy-950 p-10">
                 <Image
-                  src="/brand/logo-light.png"
-                  alt={settings.siteName}
-                  width={1024}
-                  height={512}
-                  className="mx-auto h-auto w-full max-w-[260px]"
+                  src="/brand/logo-about.png"
+                  alt={`${settings.siteName} logo`}
+                  title={settings.siteName}
+                  width={900}
+                  height={426}
+                  className="mx-auto h-auto w-full max-w-[320px]"
                 />
                 <p className="mt-8 text-center font-display text-lg leading-relaxed text-gold-200">
                   &ldquo;{settings.tagline}&rdquo;
