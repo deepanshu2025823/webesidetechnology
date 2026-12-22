@@ -44,7 +44,8 @@ export function Testimonials({ items }: { items: TestimonialItem[] }) {
         {item.avatar ? (
           <Image
             src={item.avatar}
-            alt=""
+            alt={item.authorName}
+            title={item.authorName}
             width={56}
             height={56}
             className="size-14 rounded-full object-cover ring-2 ring-gold-500/40"

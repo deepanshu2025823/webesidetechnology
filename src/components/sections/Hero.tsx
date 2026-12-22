@@ -71,13 +71,13 @@ export function Hero({ slides, stats }: { slides: Slide[]; stats: { label: strin
 
             <div className="mt-9 flex flex-wrap gap-4">
               {slide.ctaLabel ? (
-                <Link href={slide.ctaUrl || "/contact"} className={buttonClass("primary", "lg")}>
+                <Link href={slide.ctaUrl || "/contact"} title={slide.ctaLabel} className={buttonClass("primary", "lg")}>
                   {slide.ctaLabel}
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
               ) : null}
               {slide.altLabel ? (
-                <Link href={slide.altUrl || "/services"} className={buttonClass("light", "lg")}>
+                <Link href={slide.altUrl || "/services"} title={slide.altLabel} className={buttonClass("light", "lg")}>
                   {slide.altLabel}
                 </Link>
               ) : null}
@@ -109,6 +109,7 @@ export function Hero({ slides, stats }: { slides: Slide[]; stats: { label: strin
                 <Image
                   src={slide.image}
                   alt={slide.title}
+                  title={slide.title}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 560px"
@@ -118,7 +119,8 @@ export function Hero({ slides, stats }: { slides: Slide[]; stats: { label: strin
                 <div className="grid h-full place-items-center p-10">
                   <Image
                     src="/brand/logo-light.png"
-                    alt=""
+                    alt={slide.title}
+                    title={slide.title}
                     width={1024}
                     height={512}
                     priority

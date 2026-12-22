@@ -94,6 +94,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                       {href ? (
                         <a
                           href={href}
+                          title={`${label}: ${value}`}
                           target={href.startsWith("http") ? "_blank" : undefined}
                           rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
                           className="break-words text-base font-medium text-navy-900 transition-colors hover:text-gold-700"
@@ -141,6 +142,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               {/* Anyone who only wants a number can self-serve instead of waiting. */}
               <Link
                 href="/cost-calculator"
+                title="Cost calculator"
                 className="mt-5 flex items-center gap-4 rounded-2xl border border-navy-900/10 bg-white px-6 py-5 transition-colors hover:border-gold-500 hover:bg-gold-50/40"
               >
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-navy-900 text-gold-400">

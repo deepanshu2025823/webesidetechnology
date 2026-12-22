@@ -162,7 +162,7 @@ export function SidePopups({ popups }: { popups: SidePopup[] }) {
                 </button>
                 {p.image ? (
                   <div className="relative aspect-[2/1]">
-                    <Image src={p.image} alt="" fill sizes="320px" className="object-cover" />
+                    <Image src={p.image} alt={p.title} title={p.title} fill sizes="320px" className="object-cover" />
                   </div>
                 ) : null}
                 <CloseButton onClick={() => close(p.id)} title={p.title} />
@@ -196,7 +196,7 @@ export function SidePopups({ popups }: { popups: SidePopup[] }) {
                 >
                   {p.image ? (
                     <div className="relative aspect-[16/10]">
-                      <Image src={p.image} alt="" fill sizes="448px" className="object-cover" priority />
+                      <Image src={p.image} alt={p.title} title={p.title} fill sizes="448px" className="object-cover" priority />
                       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/20 to-transparent" />
                     </div>
                   ) : null}
@@ -238,6 +238,7 @@ function Body({ p, onGo, big }: { p: SidePopup; onGo: () => void; big?: boolean 
         <Link
           href={p.ctaUrl}
           {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          title={p.ctaLabel}
           onClick={onGo}
           className={cn(
             "mt-5 inline-flex items-center gap-2 rounded-full bg-gold-500 font-semibold text-navy-950 transition-colors hover:bg-gold-400",

@@ -33,10 +33,11 @@ export function Logo({
   intrinsic?: { width: number; height: number };
 }) {
   return (
-    <Link href="/" className={cn("inline-flex items-center", className)} aria-label={`${siteName} — home`}>
+    <Link href="/" className={cn("inline-flex items-center", className)} aria-label={`${siteName} — home`} title={`${siteName} — home`}>
       <Image
         src={src}
-        alt={siteName}
+        alt={`${siteName} logo`}
+        title={siteName}
         width={intrinsic.width}
         height={intrinsic.height}
         priority={priority}

@@ -22,7 +22,7 @@ export function PageHero({
     <section className="relative isolate overflow-hidden bg-navy-950 py-16 sm:py-20">
       {image ? (
         <>
-          <Image src={image} alt="" fill priority className="-z-20 object-cover opacity-25" sizes="100vw" />
+          <Image src={image} alt={title} title={title} fill priority className="-z-20 object-cover opacity-25" sizes="100vw" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-navy-950/70" />
         </>
       ) : (
@@ -41,7 +41,7 @@ export function PageHero({
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-1 text-xs text-navy-300">
               <li>
-                <Link href="/" className="transition-colors hover:text-gold-300">
+                <Link href="/" title="Home" className="transition-colors hover:text-gold-300">
                   Home
                 </Link>
               </li>
@@ -51,7 +51,7 @@ export function PageHero({
                   {i === crumbs.length - 1 ? (
                     <span className="text-gold-300">{crumb.name}</span>
                   ) : (
-                    <Link href={crumb.path} className="transition-colors hover:text-gold-300">
+                    <Link href={crumb.path} title={crumb.name} className="transition-colors hover:text-gold-300">
                       {crumb.name}
                     </Link>
                   )}

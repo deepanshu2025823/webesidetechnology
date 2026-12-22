@@ -34,6 +34,7 @@ export function ServiceCard({ service }: { service: ServiceItem }) {
   return (
     <Link
       href={servicePath(service.slug)}
+      title={service.title}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-navy-900/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-gold-400/60 hover:shadow-brand"
     >
       {/* Picture on top, icon as a badge on its edge, so a service is
@@ -42,7 +43,8 @@ export function ServiceCard({ service }: { service: ServiceItem }) {
         {service.coverImage ? (
           <Image
             src={service.coverImage}
-            alt=""
+            alt={service.title}
+            title={service.title}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover transition-transform duration-700 group-hover:scale-105"

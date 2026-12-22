@@ -32,6 +32,7 @@ export function MobileBottomNav({
     <li key={href}>
       <Link
         href={href}
+        title={`${label} – ${siteName}`}
         aria-current={isActive(href) ? "page" : undefined}
         className={cn(
           "relative flex h-full flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors",
@@ -64,6 +65,7 @@ export function MobileBottomNav({
             href={waDigits ? `https://wa.me/${waDigits}?text=${waText}` : "/contact"}
             {...(waDigits ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             aria-label={waDigits ? "Chat on WhatsApp" : "Enquire"}
+            title={waDigits ? `Chat with ${siteName} on WhatsApp` : `Enquire with ${siteName}`}
             className="absolute -top-6 flex flex-col items-center gap-1"
           >
             <span className="grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg ring-4 ring-navy-950 transition-transform active:scale-95">
@@ -80,6 +82,7 @@ export function MobileBottomNav({
         <li>
           <a
             href={phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : "/contact"}
+            title={phone ? `Call ${siteName} on ${phone}` : `Contact ${siteName}`}
             className="flex h-full flex-col items-center justify-center gap-1 text-[10px] font-medium text-white opacity-90 transition-opacity hover:opacity-100"
           >
             <Phone className="size-5" aria-hidden />

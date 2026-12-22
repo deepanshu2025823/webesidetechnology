@@ -46,6 +46,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
             <nav aria-label="Categories" className="mb-10 flex flex-wrap gap-2">
               <Link
                 href="/blog"
+                title="All posts"
                 className="rounded-full bg-navy-900 px-4 py-2 text-sm font-medium text-white"
               >
                 All posts
@@ -54,6 +55,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
                 <Link
                   key={c.id}
                   href={`/blog/category/${c.slug}`}
+                  title={`${c.name} articles`}
                   className="rounded-full border border-navy-900/15 px-4 py-2 text-sm font-medium text-navy-800 transition-colors hover:border-gold-500 hover:bg-gold-50 hover:text-gold-800"
                 >
                   {c.name}
@@ -78,6 +80,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
                     <Link
                       key={i}
                       href={i === 0 ? "/blog" : `/blog?page=${i + 1}`}
+                      title={`Blog page ${i + 1}`}
                       aria-current={current === i + 1 ? "page" : undefined}
                       className={cn(
                         "grid size-10 place-items-center rounded-full text-sm font-medium transition-colors",

@@ -17,6 +17,7 @@ import { getProjectBySlug, getProjects, getSettings } from "@/lib/queries";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { staticParams } from "@/lib/build-safe";
 import { absoluteUrl, asArray, formatDate } from "@/lib/utils";
+import { withSeoAttributes } from "@/lib/rich-html";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -90,7 +91,7 @@ export default async function ProjectDetailPage({ params }: Params) {
         <section className="relative bg-navy-950 pb-12">
           <Container size="wide">
             <div data-reveal="zoom" className="relative -mt-4 aspect-[16/8] overflow-hidden rounded-3xl border border-white/10 shadow-brand">
-              <Image src={project.coverImage} alt={project.title} fill priority sizes="(max-width: 1280px) 100vw, 1200px" className="object-cover" />
+              <Image src={project.coverImage} alt={project.title} title={project.title} fill priority sizes="(max-width: 1280px) 100vw, 1200px" className="object-cover" />
             </div>
           </Container>
         </section>
@@ -128,7 +129,7 @@ export default async function ProjectDetailPage({ params }: Params) {
                   <h2 className="text-2xl text-navy-900">What we did</h2>
                   <div
                     className="prose prose-brand mt-4 max-w-none"
-                    dangerouslySetInnerHTML={{ __html: project.solution }}
+                    dangerouslySetInnerHTML={{ __html: withSeoAttributes(project.solution, project.title) }}
                   />
                 </div>
               ) : null}
@@ -184,6 +185,7 @@ export default async function ProjectDetailPage({ params }: Params) {
                 {project.websiteUrl ? (
                   <a
                     href={project.websiteUrl}
+                    title={`Visit ${project.title} live site`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={buttonClass("outline", "md", "w-full")}
@@ -193,7 +195,7 @@ export default async function ProjectDetailPage({ params }: Params) {
                   </a>
                 ) : null}
 
-                <Link href="/portfolio" className={buttonClass("ghost", "md", "w-full")}>
+                <Link href="/portfolio" title="All case studies" className={buttonClass("ghost", "md", "w-full")}>
                   ← All case studies
                 </Link>
 

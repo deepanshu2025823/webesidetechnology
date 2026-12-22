@@ -17,11 +17,12 @@ export type PostCardData = {
 export function PostCard({ post, priority = false }: { post: PostCardData; priority?: boolean }) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-navy-900/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-brand">
-      <Link href={`/blog/${post.slug}`} className="relative block aspect-[16/9] overflow-hidden bg-navy-100">
+      <Link href={`/blog/${post.slug}`} title={post.title} className="relative block aspect-[16/9] overflow-hidden bg-navy-100">
         {post.coverImage ? (
           <Image
             src={post.coverImage}
             alt={post.title}
+            title={post.title}
             fill
             sizes="(max-width: 768px) 100vw, 380px"
             priority={priority}
@@ -29,7 +30,7 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
           />
         ) : (
           <div className="grid h-full place-items-center bg-navy-900">
-            <Image src="/brand/logo-mark-light.png" alt="" width={512} height={756} className="h-20 w-auto opacity-50" />
+            <Image src="/brand/logo-mark-light.png" alt={post.title} title={post.title} width={512} height={756} className="h-20 w-auto opacity-50" />
           </div>
         )}
       </Link>
@@ -38,6 +39,7 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
         {post.category ? (
           <Link
             href={`/blog/category/${post.category.slug}`}
+            title={`${post.category.name} articles`}
             className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-700 hover:text-gold-900"
           >
             {post.category.name}
@@ -45,7 +47,7 @@ export function PostCard({ post, priority = false }: { post: PostCardData; prior
         ) : null}
 
         <h3 className="mt-2 text-lg font-semibold leading-snug text-navy-900">
-          <Link href={`/blog/${post.slug}`} className="transition-colors hover:text-gold-800">
+          <Link href={`/blog/${post.slug}`} title={post.title} className="transition-colors hover:text-gold-800">
             {post.title}
           </Link>
         </h3>

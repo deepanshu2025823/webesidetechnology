@@ -17,6 +17,7 @@ import { SideAds } from "@/components/sections/SideAds";
 import { ServiceCard } from "@/components/sections/ServiceGrid";
 import { Carousel } from "@/components/ui/Carousel";
 import { absoluteUrl, asArray, excerptFrom } from "@/lib/utils";
+import { withSeoAttributes } from "@/lib/rich-html";
 
 export async function serviceMetadata(slug: string) {
   const service = await getServiceBySlug(slug);
@@ -110,7 +111,7 @@ export async function ServiceDetail({ slug }: { slug: string }) {
                 <div
                   className="prose prose-brand max-w-none"
                   // Content is authored in the admin panel by trusted staff.
-                  dangerouslySetInnerHTML={{ __html: service.content }}
+                  dangerouslySetInnerHTML={{ __html: withSeoAttributes(service.content, service.title) }}
                 />
               ) : (
                 <p className="text-lg leading-relaxed text-slate-600">{service.shortDescription}</p>
@@ -216,6 +217,7 @@ export async function ServiceDetail({ slug }: { slug: string }) {
                         <li key={r.id}>
                           <Link
                             href={servicePath(r.slug)}
+                            title={r.title}
                             className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-navy-800 transition-colors hover:bg-gold-50 hover:text-gold-800"
                           >
                             <Icon name={r.icon} className="size-4 text-gold-600" />

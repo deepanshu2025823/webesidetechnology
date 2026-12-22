@@ -8,6 +8,7 @@ import { ServiceDetail, serviceMetadata } from "@/components/site/ServiceDetail"
 import { servicePath, serviceSlugFor } from "@/lib/service-url";
 import { staticParams } from "@/lib/build-safe";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
+import { withSeoAttributes } from "@/lib/rich-html";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -73,7 +74,7 @@ export default async function CmsPage({ params }: Params) {
 
       <section className="py-16 sm:py-20">
         <Container size="narrow">
-          <div className="prose prose-brand max-w-none" dangerouslySetInnerHTML={{ __html: page.content }} />
+          <div className="prose prose-brand max-w-none" dangerouslySetInnerHTML={{ __html: withSeoAttributes(page.content, page.title) }} />
         </Container>
       </section>
     </>

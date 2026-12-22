@@ -11,6 +11,7 @@ export function WhatsAppButton({ number, siteName }: { number: string; siteName:
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
+      title={`Chat with ${siteName} on WhatsApp`}
       // Stacked above the chat launcher, which occupies the corner itself.
       className="fixed bottom-24 right-6 z-40 hidden size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 lg:grid"
     >

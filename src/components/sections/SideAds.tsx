@@ -23,6 +23,7 @@ export async function SideAds({ exclude, limit = 2 }: { exclude?: string[]; limi
     <div className="space-y-5">
       <Link
         href="/contact?topic=new-client-discount"
+        title="New client offer"
         className="group relative block overflow-hidden rounded-2xl bg-navy-950 p-6 text-white shadow-brand"
       >
         <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-gold-500/20 blur-2xl transition-transform duration-500 group-hover:scale-125" />
@@ -40,10 +41,11 @@ export async function SideAds({ exclude, limit = 2 }: { exclude?: string[]; limi
         <Link
           key={s.id}
           href={servicePath(s.slug)}
+          title={s.title}
           className="group block overflow-hidden rounded-2xl border border-navy-900/10 bg-white transition-all hover:-translate-y-0.5 hover:border-gold-400/60 hover:shadow-brand"
         >
           <div className="relative aspect-[16/9]">
-            <Image src={s.coverImage!} alt="" fill sizes="360px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+            <Image src={s.coverImage!} alt={s.title} title={s.title} fill sizes="360px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
             {s.priceFrom ? (
               <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-navy-900 shadow">
                 From ₹{s.priceFrom.toLocaleString("en-IN")}

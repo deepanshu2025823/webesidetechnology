@@ -32,6 +32,7 @@ export default async function LocationsPage() {
               <li key={l.id}>
                 <Link
                   href={`/locations/${l.slug}`}
+                  title={l.region}
                   className="group flex h-full flex-col rounded-2xl border border-navy-900/10 bg-white p-6 transition-all hover:-translate-y-1 hover:border-gold-400/60 hover:shadow-brand"
                 >
                   <span className="grid size-11 place-items-center rounded-xl bg-navy-900 text-gold-400">

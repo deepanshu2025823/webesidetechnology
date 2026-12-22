@@ -179,7 +179,7 @@ export default async function HomePage() {
                   title="Technology and marketing under one roof"
                   description="From the website that carries your brand to the campaigns that fill your pipeline — built, run and reported by one accountable team."
                 />
-                <Link href="/services" className={buttonClass("outline", "md", "shrink-0")}>
+                <Link href="/services" title="All services" className={buttonClass("outline", "md", "shrink-0")}>
                   All services
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
@@ -215,6 +215,7 @@ export default async function HomePage() {
                         <Image
                           src={industry.image}
                           alt={industry.name}
+                          title={industry.name}
                           fill
                           sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                           className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -253,6 +254,7 @@ export default async function HomePage() {
                   <Image
                     src={settings.whyImage}
                     alt={settings.whyTitle || settings.siteName}
+                    title={settings.whyTitle || settings.siteName}
                     width={1024}
                     height={768}
                     className="-m-10 h-auto w-[calc(100%+5rem)] max-w-none"
@@ -260,7 +262,8 @@ export default async function HomePage() {
                 ) : (
                   <Image
                     src={settings.logoDark}
-                    alt={settings.siteName}
+                    alt={`${settings.siteName} logo`}
+                    title={settings.siteName}
                     width={1024}
                     height={512}
                     className="mx-auto h-auto w-full max-w-xs"
@@ -313,7 +316,7 @@ export default async function HomePage() {
               ) : null}
 
               {settings.whyCtaLabel ? (
-                <Link href={settings.whyCtaUrl || "/about"} className={buttonClass("outline", "md", "mt-10")}>
+                <Link href={settings.whyCtaUrl || "/about"} title={settings.whyCtaLabel} className={buttonClass("outline", "md", "mt-10")}>
                   {settings.whyCtaLabel}
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
@@ -352,7 +355,7 @@ export default async function HomePage() {
                   title="Results we can point at"
                   description="A sample of recent builds and campaigns, with the numbers that mattered to the client."
                 />
-                <Link href="/portfolio" className={buttonClass("outline", "md", "shrink-0")}>
+                <Link href="/portfolio" title="View portfolio" className={buttonClass("outline", "md", "shrink-0")}>
                   View portfolio
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
@@ -394,7 +397,7 @@ export default async function HomePage() {
                   title="Notes from the workshop"
                   description="Practical writing on search, paid media, content and building software that sells."
                 />
-                <Link href="/blog" className={buttonClass("outline", "md", "shrink-0")}>
+                <Link href="/blog" title="Read the blog" className={buttonClass("outline", "md", "shrink-0")}>
                   Read the blog
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>

@@ -204,7 +204,8 @@ function VideoCard({ item, reel, onPlay }: { item: VideoItem; reel: boolean; onP
         {poster ? (
           <Image
             src={poster}
-            alt=""
+            alt={label}
+            title={label}
             fill
             sizes={reel ? "(max-width: 640px) 62vw, 256px" : "(max-width: 640px) 85vw, (max-width: 1024px) 48vw, 33vw"}
             className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -305,6 +306,7 @@ function Lightbox({ item, reel, onClose }: { item: VideoItem; reel: boolean; onC
 
           <a
             href={item.url}
+            title={`Open ${label} in a new tab`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-sm font-medium text-white transition-colors hover:border-gold-400 hover:text-gold-300"

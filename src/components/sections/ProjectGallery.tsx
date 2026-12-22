@@ -63,6 +63,7 @@ export function ProjectGallery({ images, title }: { images: string[]; title: str
             key={images[index]}
             src={images[index]}
             alt={`${title}: screenshot ${index + 1}`}
+            title={`${title}: screenshot ${index + 1}`}
             fill
             sizes="(max-width: 1024px) 100vw, 760px"
             className="animate-fade-in object-contain"
@@ -93,7 +94,7 @@ export function ProjectGallery({ images, title }: { images: string[]; title: str
                 i === index ? "border-gold-500" : "border-transparent opacity-60 hover:opacity-100",
               )}
             >
-              <Image src={src} alt="" fill sizes="112px" className="object-cover" />
+              <Image src={src} alt={`${title}: screenshot ${i + 1}`} title={`${title}: screenshot ${i + 1}`} fill sizes="112px" className="object-cover" />
             </button>
           ))}
         </div>
@@ -109,7 +110,7 @@ export function ProjectGallery({ images, title }: { images: string[]; title: str
           {...swipe}
         >
           <div onClick={(e) => e.stopPropagation()} className="relative h-[80dvh] w-full max-w-6xl">
-            <Image src={images[index]} alt={`${title}: screenshot ${index + 1}`} fill sizes="100vw" className="object-contain" />
+            <Image src={images[index]} alt={`${title}: screenshot ${index + 1}`} title={`${title}: screenshot ${index + 1}`} fill sizes="100vw" className="object-contain" />
           </div>
           {count > 1 ? (
             <>

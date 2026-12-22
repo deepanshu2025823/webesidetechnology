@@ -109,6 +109,7 @@ export function Header({
                         <li key={child.id}>
                           <Link
                             href={child.url}
+                            title={`${child.label} – ${siteName}`}
                             className="block rounded-xl px-4 py-2.5 text-sm text-navy-800 transition-colors hover:bg-gold-50 hover:text-gold-800"
                           >
                             {child.label}
@@ -123,6 +124,7 @@ export function Header({
                 <Link
                   key={item.id}
                   href={item.url}
+                  title={`${item.label} – ${siteName}`}
                   target={item.isExternal ? "_blank" : undefined}
                   rel={item.isExternal ? "noopener noreferrer" : undefined}
                   className={cn(
@@ -140,13 +142,14 @@ export function Header({
             {phone ? (
               <a
                 href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                title={`Call ${siteName} on ${phone}`}
                 className="flex items-center gap-2 text-sm font-medium text-navy-100 transition-colors hover:text-gold-300"
               >
                 <Phone className="size-4" aria-hidden />
                 {phone}
               </a>
             ) : null}
-            <Link href={ctaUrl || "/contact"} className={buttonClass("primary", "sm")}>
+            <Link href={ctaUrl || "/contact"} title={ctaLabel || "Get a quote"} className={buttonClass("primary", "sm")}>
               {ctaLabel || "Get a quote"}
             </Link>
           </div>
@@ -195,6 +198,7 @@ export function Header({
                         <li key={child.id}>
                           <Link
                             href={child.url}
+                            title={`${child.label} – ${siteName}`}
                             className="block rounded-lg px-2 py-2.5 text-sm text-navy-200 hover:text-gold-300"
                           >
                             {child.label}
@@ -208,18 +212,20 @@ export function Header({
                 <Link
                   key={item.id}
                   href={item.url}
+                  title={`${item.label} – ${siteName}`}
                   className="border-b border-white/5 px-2 py-3 text-base font-medium text-navy-100 hover:text-gold-300"
                 >
                   {item.label}
                 </Link>
               ),
             )}
-            <Link href={ctaUrl || "/contact"} className={buttonClass("primary", "md", "mt-4 w-full")}>
+            <Link href={ctaUrl || "/contact"} title={ctaLabel || "Get a quote"} className={buttonClass("primary", "md", "mt-4 w-full")}>
               {ctaLabel || "Get a quote"}
             </Link>
             {phone ? (
               <a
                 href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                title={`Call ${siteName} on ${phone}`}
                 className="mt-2 flex items-center justify-center gap-2 py-2 text-sm text-navy-200"
               >
                 <Phone className="size-4" aria-hidden />

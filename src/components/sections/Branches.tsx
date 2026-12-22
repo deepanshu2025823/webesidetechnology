@@ -41,19 +41,20 @@ export function BranchCards({ branches, className }: { branches: BranchItem[]; c
             {b.phone ? (
               <li className="flex gap-2.5">
                 <Phone className="mt-0.5 size-4 shrink-0 text-gold-600" aria-hidden />
-                <a href={tel(b.phone)} className="hover:text-gold-700">{b.phone}</a>
+                <a href={tel(b.phone)} title={`Call ${b.name} on ${b.phone}`} className="hover:text-gold-700">{b.phone}</a>
               </li>
             ) : null}
             {b.email ? (
               <li className="flex gap-2.5">
                 <Mail className="mt-0.5 size-4 shrink-0 text-gold-600" aria-hidden />
-                <a href={`mailto:${b.email}`} className="break-all hover:text-gold-700">{b.email}</a>
+                <a href={`mailto:${b.email}`} title={`Email ${b.name}`} className="break-all hover:text-gold-700">{b.email}</a>
               </li>
             ) : null}
           </ul>
           {b.mapUrl ? (
             <a
               href={b.mapUrl}
+              title={`Directions to ${b.name}`}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-5 inline-flex items-center gap-2 self-start rounded-full border border-navy-900/15 px-4 py-2 text-sm font-semibold text-navy-800 transition-colors hover:border-gold-500 hover:bg-gold-50"
@@ -99,7 +100,7 @@ export function BranchFooterList({ branches }: { branches: BranchItem[] }) {
             </span>
             {b.address ? <span className="block whitespace-pre-line text-navy-300">{b.address}</span> : null}
             {b.phone ? (
-              <a href={tel(b.phone)} className="block text-navy-300 hover:text-gold-300">
+              <a href={tel(b.phone)} title={`Call ${b.name} on ${b.phone}`} className="block text-navy-300 hover:text-gold-300">
                 {b.phone}
               </a>
             ) : null}

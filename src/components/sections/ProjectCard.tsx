@@ -17,6 +17,7 @@ export function ProjectCard({ project, priority = false }: { project: ProjectCar
   return (
     <Link
       href={`/portfolio/${project.slug}`}
+      title={project.title}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-navy-900/10 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-brand"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-navy-100">
@@ -24,6 +25,7 @@ export function ProjectCard({ project, priority = false }: { project: ProjectCar
           <Image
             src={project.coverImage}
             alt={project.title}
+            title={project.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 380px"
             priority={priority}
@@ -31,7 +33,7 @@ export function ProjectCard({ project, priority = false }: { project: ProjectCar
           />
         ) : (
           <div className="grid h-full place-items-center bg-navy-900">
-            <Image src="/brand/logo-mark-light.png" alt="" width={512} height={756} className="h-24 w-auto opacity-50" />
+            <Image src="/brand/logo-mark-light.png" alt={project.title} title={project.title} width={512} height={756} className="h-24 w-auto opacity-50" />
           </div>
         )}
         {project.industry ? (

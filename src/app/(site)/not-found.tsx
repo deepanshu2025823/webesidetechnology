@@ -10,7 +10,8 @@ export default function NotFound() {
         <div className="text-center">
           <Image
             src="/brand/logo-mark-light.png"
-            alt=""
+            alt="Page not found"
+            title="Page not found"
             width={512}
             height={756}
             className="mx-auto h-32 w-auto opacity-70"
@@ -21,10 +22,10 @@ export default function NotFound() {
             The link is broken or the page was retired. Try the services page, or tell us what you were looking for.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-4">
-            <Link href="/" className={buttonClass("primary", "md")}>
+            <Link href="/" title="Back to home" className={buttonClass("primary", "md")}>
               Back to home
             </Link>
-            <Link href="/contact" className={buttonClass("light", "md")}>
+            <Link href="/contact" title="Contact us" className={buttonClass("light", "md")}>
               Contact us
             </Link>
           </div>

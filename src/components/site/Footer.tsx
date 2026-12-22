@@ -72,6 +72,7 @@ export function Footer({
                     // mailto: opens the mail app; a new tab would be left blank.
                     {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                     aria-label={label}
+                    title={label === "Email" ? `Email ${settings.siteName}` : `${settings.siteName} on ${label}`}
                     className="grid size-10 place-items-center rounded-full border border-white/15 text-navy-200 transition-all hover:-translate-y-0.5 hover:border-gold-400 hover:text-gold-300"
                   >
                     <Icon className="size-4" />
@@ -128,7 +129,7 @@ export function Footer({
                         {settings.phone ? (
                           <li className="flex gap-3">
                             <Phone className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
-                            <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="hover:text-gold-300">
+                            <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} title={`Call ${settings.siteName} on ${settings.phone}`} className="hover:text-gold-300">
                               {settings.phone}
                             </a>
                           </li>
@@ -136,7 +137,7 @@ export function Footer({
                         {settings.email ? (
                           <li className="flex gap-3">
                             <Mail className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
-                            <a href={`mailto:${settings.email}`} className="break-all hover:text-gold-300">
+                            <a href={`mailto:${settings.email}`} title={`Email ${settings.siteName}`} className="break-all hover:text-gold-300">
                               {settings.email}
                             </a>
                           </li>
@@ -162,7 +163,7 @@ export function Footer({
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {legalLinks.map((item) => (
               <li key={item.id}>
-                <Link href={item.url} className="transition-colors hover:text-gold-300">
+                <Link href={item.url} title={`${item.label} – ${settings.siteName}`} className="transition-colors hover:text-gold-300">
                   {item.label}
                 </Link>
               </li>
@@ -186,6 +187,7 @@ function FooterList({ items }: { items: Item[] }) {
         <li key={item.id}>
           <Link
             href={item.url}
+            title={item.label}
             target={item.isExternal ? "_blank" : undefined}
             rel={item.isExternal ? "noopener noreferrer" : undefined}
             className="text-navy-300 transition-colors hover:text-gold-300"

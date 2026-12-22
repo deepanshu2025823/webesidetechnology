@@ -28,6 +28,7 @@ export function CategoryStrip({ services }: { services: { id: string; slug: stri
             <Link
               key={s.id}
               href={servicePath(s.slug)}
+              title={s.title}
               className="group flex w-20 flex-col items-center gap-2 rounded-2xl px-1 py-2 text-center transition-colors hover:bg-gold-50 sm:w-24"
             >
               <span className="grid size-12 place-items-center rounded-full bg-navy-900 text-gold-400 shadow-sm transition-all group-hover:-translate-y-0.5 group-hover:bg-gold-500 group-hover:text-navy-950 sm:size-14">
@@ -103,7 +104,7 @@ export function OfferBanners({ banners }: { banners: Banner[] }) {
               >
                 {b.image ? (
                   <>
-                    <Image src={b.image} alt="" fill priority={i === 0} sizes="(max-width: 1280px) 100vw, 1240px" className="-z-10 object-cover" />
+                    <Image src={b.image} alt={b.title} title={b.title} fill priority={i === 0} sizes="(max-width: 1280px) 100vw, 1240px" className="-z-10 object-cover" />
                     <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/85 via-navy-950/50 to-transparent" />
                   </>
                 ) : (
@@ -130,7 +131,7 @@ export function OfferBanners({ banners }: { banners: Banner[] }) {
               </div>
             );
             return b.ctaUrl ? (
-              <Link key={b.id} href={b.ctaUrl} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="block">
+              <Link key={b.id} href={b.ctaUrl} title={b.ctaLabel || b.title} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="block">
                 {inner}
               </Link>
             ) : (
@@ -156,7 +157,7 @@ export function FestivalSection({
         {posts.map((p) => (
           <figure key={p.id} className="group overflow-hidden rounded-2xl border border-navy-900/10 bg-white shadow-sm">
             <div className="relative aspect-[4/5] overflow-hidden">
-              <Image src={p.image} alt={p.title} fill sizes="(max-width: 640px) 75vw, 25vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+              <Image src={p.image} alt={p.title} title={p.title} fill sizes="(max-width: 640px) 75vw, 25vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
             </div>
             <figcaption className="p-4">
               <p className="font-display text-lg text-navy-900">{p.title}</p>

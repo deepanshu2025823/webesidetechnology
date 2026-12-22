@@ -37,6 +37,7 @@ export function ProcessTimeline({ steps }: { steps: Step[] }) {
                   <Image
                     src={step.image}
                     alt={step.title}
+                    title={step.title}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     className="object-cover"

@@ -21,6 +21,7 @@ export function LogoMarquee({ logos, title }: { logos: Logo[]; title?: string })
                 <Image
                   src={logo.logo}
                   alt={logo.name}
+                  title={logo.name}
                   width={150}
                   height={56}
                   className="h-10 w-auto object-contain opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0"

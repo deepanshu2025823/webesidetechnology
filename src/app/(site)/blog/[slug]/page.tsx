@@ -13,6 +13,7 @@ import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { staticParams } from "@/lib/build-safe";
 import { SideAds } from "@/components/sections/SideAds";
 import { absoluteUrl, formatDate } from "@/lib/utils";
+import { withSeoAttributes } from "@/lib/rich-html";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -112,6 +113,7 @@ export default async function PostPage({ params }: Params) {
                 <Image
                   src={post.coverImage}
                   alt={post.title}
+                  title={post.title}
                   width={1200}
                   height={675}
                   priority
@@ -127,7 +129,7 @@ export default async function PostPage({ params }: Params) {
 
               <div
                 className="prose prose-brand mt-8 max-w-none"
-                dangerouslySetInnerHTML={{ __html: post.content }}
+                dangerouslySetInnerHTML={{ __html: withSeoAttributes(post.content, post.title) }}
               />
 
               {post.tags.length ? (
@@ -162,7 +164,7 @@ export default async function PostPage({ params }: Params) {
           <Container size="wide">
             <div className="flex items-end justify-between gap-6">
               <h2 className="text-2xl text-navy-900">Keep reading</h2>
-              <Link href="/blog" className="text-sm font-semibold text-gold-700 hover:text-gold-900">
+              <Link href="/blog" title="All articles" className="text-sm font-semibold text-gold-700 hover:text-gold-900">
                 All articles →
               </Link>
             </div>

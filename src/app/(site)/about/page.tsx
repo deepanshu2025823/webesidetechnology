@@ -11,6 +11,7 @@ import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { Mail } from "lucide-react";
 import { BranchesSection } from "@/components/sections/Branches";
 import { LinkedinIcon } from "@/components/ui/SocialIcons";
+import { withSeoAttributes } from "@/lib/rich-html";
 
 export async function generateMetadata() {
   const [page, settings] = await Promise.all([getPageBySlug("about"), getSettings()]);
@@ -71,7 +72,7 @@ export default async function AboutPage() {
           <div className="grid gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
               {page?.content ? (
-                <div className="prose prose-brand max-w-none" dangerouslySetInnerHTML={{ __html: page.content }} />
+                <div className="prose prose-brand max-w-none" dangerouslySetInnerHTML={{ __html: withSeoAttributes(page.content, page.title) }} />
               ) : (
                 <div className="prose prose-brand max-w-none">
                   <h2>Who we are</h2>
@@ -141,6 +142,7 @@ export default async function AboutPage() {
                       <Image
                         src={member.photo}
                         alt={member.name}
+                        title={member.name}
                         fill
                         sizes="(max-width: 640px) 100vw, 280px"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -164,6 +166,7 @@ export default async function AboutPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`${member.name} on LinkedIn`}
+                            title={`${member.name} on LinkedIn`}
                             className="grid size-9 place-items-center rounded-full border border-navy-900/15 text-navy-700 transition-colors hover:border-gold-500 hover:text-gold-700"
                           >
                             <LinkedinIcon className="size-4" />
@@ -173,6 +176,7 @@ export default async function AboutPage() {
                           <a
                             href={`mailto:${member.email}`}
                             aria-label={`Email ${member.name}`}
+                            title={`Email ${member.name}`}
                             className="grid size-9 place-items-center rounded-full border border-navy-900/15 text-navy-700 transition-colors hover:border-gold-500 hover:text-gold-700"
                           >
                             <Mail className="size-4" />

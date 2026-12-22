@@ -14,6 +14,7 @@ import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { staticParams } from "@/lib/build-safe";
 import { absoluteUrl } from "@/lib/utils";
 import { servicePath } from "@/lib/service-url";
+import { withSeoAttributes } from "@/lib/rich-html";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -91,12 +92,12 @@ export default async function LocationPage({ params }: Params) {
         <Container size="wide">
           <div className="grid gap-12 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-8">
-              <div className="prose prose-brand max-w-none" dangerouslySetInnerHTML={{ __html: page.body }} />
+              <div className="prose prose-brand max-w-none" dangerouslySetInnerHTML={{ __html: withSeoAttributes(page.body, page.region) }} />
               <div className="mt-10 flex flex-wrap gap-3">
-                <Link href="/contact" className={buttonClass("primary", "md")}>
+                <Link href="/contact" title="Get a free consultation" className={buttonClass("primary", "md")}>
                   Get a free consultation <ArrowRight className="size-4" aria-hidden />
                 </Link>
-                <Link href="/portfolio" className={buttonClass("outline", "md")}>
+                <Link href="/portfolio" title="See our work" className={buttonClass("outline", "md")}>
                   See our work
                 </Link>
               </div>
@@ -130,6 +131,7 @@ export default async function LocationPage({ params }: Params) {
                   <li key={o.id}>
                     <Link
                       href={`/locations/${o.slug}`}
+                      title={o.region}
                       className="inline-flex items-center gap-1.5 rounded-full border border-navy-900/15 px-4 py-2 text-sm text-navy-800 transition-colors hover:border-gold-500 hover:bg-gold-50"
                     >
                       <Globe className="size-4 text-gold-600" aria-hidden />

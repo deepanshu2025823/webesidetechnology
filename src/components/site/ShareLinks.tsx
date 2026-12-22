@@ -31,6 +31,7 @@ export function ShareLinks({ url, title }: { url: string; title: string }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on LinkedIn"
+        title={`Share "${title}" on LinkedIn`}
       >
         <LinkedinIcon className="size-4" />
       </a>
@@ -40,6 +41,7 @@ export function ShareLinks({ url, title }: { url: string; title: string }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on X"
+        title={`Share "${title}" on X`}
       >
         <XIcon className="size-4" />
       </a>

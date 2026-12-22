@@ -62,7 +62,7 @@ export function CtaBand({
             </div>
 
             <div className="w-full rounded-2xl border border-navy-900/10 bg-cream p-6 sm:p-7 lg:w-80">
-              <Link href={buttonUrl || "/contact"} className={buttonClass("primary", "lg", "w-full")}>
+              <Link href={buttonUrl || "/contact"} title={buttonLabel} className={buttonClass("primary", "lg", "w-full")}>
                 {buttonLabel}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
@@ -76,6 +76,7 @@ export function CtaBand({
                   </p>
                   <a
                     href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+                    title={`Call ${phone}`}
                     className={buttonClass("outline", "lg", "w-full bg-white")}
                   >
                     <PhoneCall className="size-4" aria-hidden />

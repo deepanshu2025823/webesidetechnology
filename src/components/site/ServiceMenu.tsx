@@ -61,6 +61,7 @@ export function ServiceMenu({ categories, variant }: { categories: MenuCategory[
           <li key={s.id}>
             <Link
               href={servicePath(s.slug)}
+              title={s.title}
               className={cn(
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
                 desktop ? "text-navy-800 hover:bg-gold-50 hover:text-gold-800" : "text-navy-200 hover:text-gold-300",
@@ -82,6 +83,7 @@ export function ServiceMenu({ categories, variant }: { categories: MenuCategory[
 
       <Link
         href="/services"
+        title="All services"
         className={cn(
           "mt-2 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold",
           desktop ? "bg-cream text-navy-900 hover:bg-gold-50" : "text-gold-300",
