@@ -19,6 +19,8 @@ import { CtaBand } from "@/components/sections/CtaBand";
 import { VideoCarousel } from "@/components/sections/VideoCarousel";
 import { Carousel } from "@/components/ui/Carousel";
 import { CategoryStrip, FestivalSection, OfferBanners } from "@/components/sections/HomeStrips";
+import { WinterScene } from "@/components/sections/FestiveDecor";
+import { currentSeason } from "@/lib/season";
 import { JsonLd } from "@/components/JsonLd";
 import {
   getClientLogos,
@@ -95,6 +97,26 @@ export default async function HomePage() {
     getHomeSections(),
   ]);
 
+  const season = currentSeason();
+  const festive = season !== null;
+
+  // The client's Christmas & New Year artwork leads the hero carousel in season.
+  const festiveSlide: Slide[] = festive
+    ? [
+        {
+          id: "festive-2026",
+          eyebrow: "Christmas & New Year Offer",
+          title: "Flat 50% off on all ecommerce & portfolio websites",
+          subtitle: "Celebrate the season with a website that sells. Warm wishes from the Sahab India Brand Media Services team — let's make the new year your brand's biggest yet.",
+          image: "/festive/hero-christmas-2026.jpg",
+          ctaLabel: "Get your website now",
+          ctaUrl: "/web-development",
+          altLabel: "See our portfolio",
+          altUrl: "/portfolio",
+        },
+      ]
+    : [];
+
   const heroSlides: Slide[] = slides.length
     ? slides.map((s) => ({
         id: s.id,
@@ -125,11 +147,16 @@ export default async function HomePage() {
     categories: allServices.length
       ? {
           self: true,
-          node: <CategoryStrip services={allServices.map((x) => ({ id: x.id, slug: x.slug, title: x.title, icon: x.icon }))} />,
+          node: (
+            <>
+              <CategoryStrip services={allServices.map((x) => ({ id: x.id, slug: x.slug, title: x.title, icon: x.icon }))} />
+              {festive ? <WinterScene /> : null}
+            </>
+          ),
         }
       : undefined,
 
-    offers: offerBanners.length ? { self: true, node: <OfferBanners banners={offerBanners} /> } : undefined,
+    offers: offerBanners.length ? { self: true, node: <OfferBanners banners={offerBanners} festive={festive} /> } : undefined,
 
     festivals: festivals.length ? { node: <FestivalSection posts={festivals} /> } : undefined,
 
@@ -137,7 +164,7 @@ export default async function HomePage() {
       self: true,
       node: (
         <Hero
-          slides={heroSlides}
+          slides={[...festiveSlide, ...heroSlides]}
           stats={stats.map((s) => ({ label: s.label, value: s.value, suffix: s.suffix }))}
         />
       ),
@@ -465,7 +492,7 @@ export default async function HomePage() {
         />
       ) : null}
 
-      {resolveSections(sectionRows).map((section) => {
+      {festiveOrder(resolveSections(sectionRows), festive).map((section) => {
         if (!section.isActive) return null;
         const band = bands[section.key];
         if (!band) return null;
@@ -498,4 +525,15 @@ export default async function HomePage() {
       })}
     </>
   );
+}
+
+/** In the festive season the offer banner leads the page, above the service icons. */
+function festiveOrder<T extends { key: string }>(sections: T[], festive: boolean): T[] {
+  if (!festive) return sections;
+  const c = sections.findIndex((s) => s.key === "categories");
+  const o = sections.findIndex((s) => s.key === "offers");
+  if (c < 0 || o < 0 || o < c) return sections;
+  const out = [...sections];
+  [out[c], out[o]] = [out[o], out[c]];
+  return out;
 }

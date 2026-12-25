@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { cn } from "@/lib/utils";
 import { servicePath } from "@/lib/service-url";
+import { Bow, FestiveStyles, FestiveTitle, Firework, Garland, SnowGround } from "@/components/sections/FestiveDecor";
 
 /**
  * The row of service icons straight under the header, like a marketplace's
@@ -83,12 +84,13 @@ const THEMES: Record<string, { panel: string; title: string; text: string; butto
  * the text over a fade; without one it is drawn from the text on the brand
  * colours - so offers can go live before any artwork is designed.
  */
-export function OfferBanners({ banners }: { banners: Banner[] }) {
+export function OfferBanners({ banners, festive = false }: { banners: Banner[]; festive?: boolean }) {
   if (!banners.length) return null;
   return (
     // Bottom padding keeps the dots inside this band instead of running into
     // the hero below it.
     <div className="bg-white pb-6 pt-4 sm:pb-8 sm:pt-6">
+      {festive ? <FestiveStyles /> : null}
       <Container size="wide">
         <Carousel label="Offers" itemClass="basis-full" gap="gap-4" autoPlayMs={5000} dots>
           {banners.map((b, i) => {
@@ -100,8 +102,18 @@ export function OfferBanners({ banners }: { banners: Banner[] }) {
                 className={cn(
                   "relative isolate flex min-h-[220px] items-center overflow-hidden rounded-3xl sm:min-h-[300px] lg:min-h-[360px]",
                   onPhoto ? "bg-navy-950" : t.panel,
+                  festive && "min-h-[440px] items-start ring-2 ring-gold-400/60 sm:min-h-[400px] sm:items-center lg:min-h-[420px]",
                 )}
               >
+                {festive ? (
+                  <>
+                    <Garland bulbs={9} />
+                    <Bow className="-left-1 -top-1 w-12 sm:w-20" />
+                    <Firework className="right-2 top-6 size-24 sm:right-10 sm:top-8 sm:size-32" />
+                    <Firework className="right-20 top-20 size-14 sm:right-44 sm:top-12 sm:size-20" delay={1.3} colors={["#f9a8d4", "#fde68a", "#fb923c"]} />
+                    <SnowGround />
+                  </>
+                ) : null}
                 {b.image ? (
                   <>
                     <Image src={b.image} alt={b.title} title={b.title} fill priority={i === 0} sizes="(max-width: 1280px) 100vw, 1240px" className="-z-10 object-cover" />
@@ -113,13 +125,14 @@ export function OfferBanners({ banners }: { banners: Banner[] }) {
                     <span aria-hidden className="absolute -bottom-24 right-1/4 -z-10 size-72 rounded-full bg-gold-400/20 blur-3xl" />
                   </>
                 )}
-                <div className="max-w-xl px-6 py-8 sm:px-12 sm:py-12">
-                  {b.eyebrow ? (
+                <div className={cn("max-w-xl px-6 py-8 sm:px-12 sm:py-12", festive && "relative z-10 pb-14 pt-20 sm:pb-16 sm:pt-20")}>
+                  {festive ? <FestiveTitle className="mb-1 ml-6 sm:ml-8" /> : null}
+                  {b.eyebrow && !festive ? (
                     <span className={cn("inline-flex rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em]", onPhoto ? THEMES.NAVY.eyebrow : t.eyebrow)}>
                       {b.eyebrow}
                     </span>
                   ) : null}
-                  <p className={cn("mt-4 font-display text-3xl leading-tight sm:text-4xl lg:text-5xl", onPhoto ? "text-white" : t.title)}>{b.title}</p>
+                  <p className={cn("mt-4 font-display text-3xl leading-tight sm:text-4xl lg:text-5xl", onPhoto ? "text-white" : t.title, festive && "mt-5 text-[1.9rem] sm:text-4xl")}>{b.title}</p>
                   {b.subtitle ? <p className={cn("mt-3 text-sm sm:text-base", onPhoto ? "text-navy-100" : t.text)}>{b.subtitle}</p> : null}
                   {b.ctaLabel && b.ctaUrl ? (
                     <span className={cn("mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors", onPhoto ? THEMES.NAVY.button : t.button)}>

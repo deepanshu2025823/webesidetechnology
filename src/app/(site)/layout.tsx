@@ -8,6 +8,7 @@ import { SidePopups } from "@/components/site/SidePopups";
 import { RevealOnScroll } from "@/components/site/RevealOnScroll";
 import { SeasonalEffects } from "@/components/site/SeasonalEffects";
 import { FestiveBar } from "@/components/site/FestiveBar";
+import { FestivePopup } from "@/components/site/FestivePopup";
 import { currentSeason } from "@/lib/season";
 import { getBranches, getMenu, getPopups, getServiceCategories, getSettings } from "@/lib/queries";
 import { organizationJsonLd } from "@/lib/seo";
@@ -95,6 +96,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <RevealOnScroll />
       {/* Christmas, then New Year: picks the season from the date and switches itself off after 4 Jan. */}
       <SeasonalEffects season={season} />
+      {season ? <FestivePopup href="/web-development" /> : null}
 
       <SidePopups
         popups={popups.map((p) => ({
