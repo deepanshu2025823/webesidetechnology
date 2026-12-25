@@ -154,38 +154,29 @@ export function SnowGround({ className }: { className?: string }) {
   );
 }
 
-/** A thin winter village - snowy pines and a lit cabin - used as a divider. */
-export function WinterScene({ className }: { className?: string }) {
+/**
+ * A thin winter village - snowy pines and a lit cabin - used as a divider.
+ * One 400x70 scene is tiled across the width at a fixed height, so it is never
+ * scaled up and cropped on wide screens.
+ */
+const VILLAGE = (() => {
   const trees = [12, 34, 58, 210, 236, 262, 300, 330, 362, 388];
+  let t = "";
+  trees.forEach((x, i) => {
+    const sc = (0.75 + ((i * 37) % 10) / 22).toFixed(2);
+    t += `<g transform='translate(${x} 58) scale(${sc})'><rect x='-1.5' y='-4' width='3' height='6' fill='#5b3a1f'/><path d='M0 -36 L10 -18 L-10 -18 Z M0 -28 L13 -8 L-13 -8 Z M0 -18 L15 0 L-15 0 Z' fill='${i % 2 ? "#1f5135" : "#245c3c"}'/><path d='M0 -36 L4 -29 L-4 -29 Z M-6 -17 L0 -21 L6 -17 Z M-8 -7 L0 -11 L8 -7 Z' fill='#fff' opacity='.9'/></g>`;
+  });
+  const cabin = `<g transform='translate(110 38)'><rect x='0' y='6' width='44' height='22' fill='#7c4a24'/><path d='M-5 8 L22 -8 L49 8 Z' fill='#5b3a1f'/><path d='M-6 8 L22 -9 L50 8 L46 10 L22 -5 L-2 10 Z' fill='#fff'/><rect x='34' y='-10' width='5' height='10' fill='#5b3a1f'/><circle cx='36.5' cy='-15' r='3' fill='#cbd5e1' opacity='.7'/><circle cx='39' cy='-21' r='2.2' fill='#cbd5e1' opacity='.45'/><rect x='6' y='12' width='8' height='7' fill='#fbbf24'/><rect x='30' y='12' width='8' height='7' fill='#fbbf24'/><rect x='18' y='14' width='8' height='14' fill='#4a2d16'/></g>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='70' viewBox='0 0 400 70'><path d='M0 48 C60 36 120 50 200 42 C280 34 340 50 400 48 L400 70 L0 70 Z' fill='#dbe7f5'/>${t}${cabin}<path d='M0 62 C80 54 160 64 240 58 C320 52 360 64 400 62 L400 70 L0 70 Z' fill='#fff'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
+
+export function WinterScene({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn("pointer-events-none relative h-16 overflow-hidden bg-gradient-to-b from-white to-[#eaf2fb] sm:h-20", className)}>
-      <svg viewBox="0 0 400 70" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
-        <path d="M0 52 C60 38 120 50 200 42 C280 34 340 48 400 40 L400 70 L0 70 Z" fill="#dbe7f5" />
-        {trees.map((x, i) => {
-          const s = 0.75 + ((i * 37) % 10) / 22;
-          const y = 58;
-          return (
-            <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>
-              <rect x="-1.5" y="-4" width="3" height="6" fill="#5b3a1f" />
-              <path d="M0 -36 L10 -18 L-10 -18 Z M0 -28 L13 -8 L-13 -8 Z M0 -18 L15 0 L-15 0 Z" fill={i % 2 ? "#1f5135" : "#245c3c"} />
-              <path d="M0 -36 L4 -29 L-4 -29 Z M-6 -17 L0 -21 L6 -17 Z M-8 -7 L0 -11 L8 -7 Z" fill="#fff" opacity=".9" />
-            </g>
-          );
-        })}
-        {/* Cabin */}
-        <g transform="translate(110 38)">
-          <rect x="0" y="6" width="44" height="22" fill="#7c4a24" />
-          <path d="M-5 8 L22 -8 L49 8 Z" fill="#5b3a1f" />
-          <path d="M-6 8 L22 -9 L50 8 L46 10 L22 -5 L-2 10 Z" fill="#fff" />
-          <rect x="34" y="-10" width="5" height="10" fill="#5b3a1f" />
-          <circle className="fx-smoke" cx="36.5" cy="-14" r="3" fill="#cbd5e1" />
-          <rect x="6" y="12" width="8" height="7" fill="#fbbf24" />
-          <rect x="30" y="12" width="8" height="7" fill="#fbbf24" />
-          <rect x="18" y="14" width="8" height="14" fill="#4a2d16" />
-          <rect x="6" y="12" width="8" height="7" fill="#fde68a" opacity=".5" className="fx-bulb" />
-        </g>
-        <path d="M0 62 C80 54 160 64 240 58 C320 52 360 62 400 58 L400 70 L0 70 Z" fill="#fff" />
-      </svg>
-    </div>
+    <div
+      aria-hidden
+      className={cn("pointer-events-none h-16 bg-gradient-to-b from-white to-[#eaf2fb] sm:h-20", className)}
+      style={{ backgroundImage: `${VILLAGE}, linear-gradient(to bottom, #fff, #eaf2fb)`, backgroundRepeat: "repeat-x, no-repeat", backgroundSize: "auto 100%, 100% 100%", backgroundPosition: "center bottom, 0 0" }}
+    />
   );
 }
