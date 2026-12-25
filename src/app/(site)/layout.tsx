@@ -6,6 +6,9 @@ import { MobileBottomNav } from "@/components/site/MobileBottomNav";
 import { ChatWidget } from "@/components/site/ChatWidget";
 import { SidePopups } from "@/components/site/SidePopups";
 import { RevealOnScroll } from "@/components/site/RevealOnScroll";
+import { SeasonalEffects } from "@/components/site/SeasonalEffects";
+import { FestiveBar } from "@/components/site/FestiveBar";
+import { currentSeason } from "@/lib/season";
 import { getBranches, getMenu, getPopups, getServiceCategories, getSettings } from "@/lib/queries";
 import { organizationJsonLd } from "@/lib/seo";
 
@@ -43,6 +46,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const flatten = (items: { id: string; label: string; url: string; isExternal: boolean }[]) =>
     items.map(({ id, label, url, isExternal }) => ({ id, label, url, isExternal }));
 
+  const season = currentSeason();
+
   return (
     <>
       <JsonLd data={jsonLd} />
@@ -53,6 +58,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       >
         Skip to content
       </a>
+      <FestiveBar season={season} brand={settings.siteName || "Sahab India"} ctaHref="/contact" ctaLabel="Talk to us" />
       <Header
         nav={nav}
         logo={settings.logoDark}
@@ -87,6 +93,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
       <ChatWidget siteName={settings.siteName} />
       <RevealOnScroll />
+      {/* Christmas, then New Year: picks the season from the date and switches itself off after 4 Jan. */}
+      <SeasonalEffects season={season} />
 
       <SidePopups
         popups={popups.map((p) => ({
