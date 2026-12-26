@@ -6,6 +6,7 @@ import { bulkProjects, deleteProject } from "@/app/admin/actions/content";
 import { Badge, EmptyState, PageHeader } from "@/components/admin/ui";
 import { DeleteRowButton } from "@/components/admin/DeleteRowButton";
 import { DataTools } from "@/components/admin/DataTools";
+import { PortfolioBulkUpload } from "@/components/admin/PortfolioBulkUpload";
 import { BulkCheckbox, BulkSelect, BulkSelectAll, type BulkAction } from "@/components/admin/BulkSelect";
 import { searchWhere } from "@/lib/admin/datasets";
 import { formatDate } from "@/lib/utils";
@@ -41,12 +42,15 @@ export default async function ProjectsAdminPage({
         title="Portfolio"
         description="Case studies shown on the portfolio page and linked from service pages."
         actions={
-          <Link
-            href="/admin/projects/new"
-            className="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-800"
-          >
-            <Plus className="size-4" aria-hidden /> Add case study
-          </Link>
+          <div className="flex flex-wrap items-start gap-3">
+            <PortfolioBulkUpload />
+            <Link
+              href="/admin/projects/new"
+              className="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-800"
+            >
+              <Plus className="size-4" aria-hidden /> Add case study
+            </Link>
+          </div>
         }
       />
 

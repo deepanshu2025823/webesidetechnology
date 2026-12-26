@@ -5,15 +5,27 @@ import Image from "next/image";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { inputClass } from "@/components/admin/ui";
 
+/** "Upload at this size" line shown under every image field. */
+export function ImageSizeHint({ size }: { size: string }) {
+  return (
+    <p className="text-xs font-medium text-navy-700">
+      Recommended size: <span className="font-semibold text-gold-700">{size}</span>
+    </p>
+  );
+}
+
 /** Upload-or-paste image field. Stores the resulting URL in a hidden input. */
 export function ImageInput({
   name,
   defaultValue = "",
   folder = "uploads",
+  size,
 }: {
   name: string;
   defaultValue?: string | null;
   folder?: string;
+  /** Recommended upload size, e.g. "1600 × 900 px", shown under the field. */
+  size?: string;
 }) {
   const [url, setUrl] = useState(defaultValue ?? "");
   const [busy, setBusy] = useState(false);
@@ -86,6 +98,7 @@ export function ImageInput({
             placeholder="…or paste an image URL / path"
             className={inputClass}
           />
+          {size ? <ImageSizeHint size={size} /> : null}
           {error ? <p className="text-xs text-red-600">{error}</p> : null}
         </div>
       </div>

@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PageHero } from "@/components/site/PageHero";
+import { CardCarousel } from "@/components/sections/CardCarousel";
 import { ProcessTimeline } from "@/components/sections/ProcessTimeline";
 import { CtaBand } from "@/components/sections/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
@@ -131,11 +132,11 @@ export default async function AboutPage() {
               align="center"
             />
 
-            <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <CardCarousel label="Our team" className="mt-14">
               {team.map((member) => (
                 <li
                   key={member.id}
-                  className="group overflow-hidden rounded-2xl border border-navy-900/10 bg-white text-center transition-all hover:-translate-y-1 hover:shadow-brand"
+                  className="group shrink-0 basis-[82%] snap-start overflow-hidden rounded-2xl border border-navy-900/10 bg-white text-center transition-all hover:-translate-y-1 hover:shadow-brand sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-4.5rem)/4)]"
                 >
                   <div className="relative aspect-square overflow-hidden bg-navy-100">
                     {member.photo ? (
@@ -187,7 +188,7 @@ export default async function AboutPage() {
                   </div>
                 </li>
               ))}
-            </ul>
+            </CardCarousel>
           </Container>
         </section>
       ) : null}

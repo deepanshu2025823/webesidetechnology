@@ -126,14 +126,15 @@ export function Footer({
                             <span className="text-navy-300">{address}</span>
                           </li>
                         ) : null}
-                        {settings.phone ? (
-                          <li className="flex gap-3">
+                        {/* Primary, secondary and tertiary numbers, in that order. */}
+                        {[settings.phone, settings.altPhone, settings.thirdPhone].filter(Boolean).map((phone) => (
+                          <li key={phone} className="flex gap-3">
                             <Phone className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
-                            <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} title={`Call ${settings.siteName} on ${settings.phone}`} className="hover:text-gold-300">
-                              {settings.phone}
+                            <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} title={`Call ${settings.siteName} on ${phone}`} className="hover:text-gold-300">
+                              {phone}
                             </a>
                           </li>
-                        ) : null}
+                        ))}
                         {settings.email ? (
                           <li className="flex gap-3">
                             <Mail className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />

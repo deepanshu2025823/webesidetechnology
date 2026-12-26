@@ -85,6 +85,7 @@ export async function saveService(_prev: ActionState, form: FormData): Promise<A
     shortDescription: str(form, "shortDescription"),
     icon: str(form, "icon") || "Sparkles",
     coverImage: str(form, "coverImage") || null,
+    heroImages: json(form, "heroImages"),
     heroTitle: str(form, "heroTitle"),
     heroSubtitle: str(form, "heroSubtitle"),
     content: str(form, "content"),
@@ -354,7 +355,7 @@ export async function saveSettings(_prev: ActionState, form: FormData): Promise<
 
   const textKeys = [
     "siteName", "tagline", "description", "logoLight", "logoDark", "logoMark", "ogImage",
-    "email", "altEmail", "phone", "altPhone", "whatsapp", "addressLine", "city", "state",
+    "email", "altEmail", "phone", "altPhone", "thirdPhone", "whatsapp", "addressLine", "city", "state",
     "postalCode", "country", "mapEmbedUrl", "workingHours",
     "gstin", "pan", "bankAccountName", "bankName", "bankAccountNumber", "bankIfsc",
     "bankBranch", "upiId", "upiQr", "paymentNote", "facebook", "instagram",
@@ -368,7 +369,8 @@ export async function saveSettings(_prev: ActionState, form: FormData): Promise<
 
   const linkKeys = new Set(["facebook", "instagram", "linkedin", "twitter", "youtube"]);
 
-  const data: Record<string, string | boolean | number> = {
+  const data: Record<string, string | boolean | number | Prisma.InputJsonValue> = {
+    pageHeroImages: json(form, "pageHeroImages"),
     robotsIndexable: bool(form, "robotsIndexable"),
     videoEnabled: bool(form, "videoEnabled"),
     // Clamped because the grid classes only exist for 1-6 across.
@@ -517,4 +519,49 @@ export async function bulkProjects(ids: string[], action: string): Promise<{ err
   await logActivity(session.id, `bulk_${action}`, "Project", undefined, `${action} on ${targets.length} case studies`);
   refresh("/portfolio", "/admin/projects");
   return { message: `${targets.length} case ${targets.length === 1 ? "study" : "studies"} ${action === "delete" ? "deleted" : "updated"}.` };
+}
+
+// ------------------------------------------------------------------ portfolio bulk upload
+
+/**
+ * "Bulk upload ka option aur de do portfolio me." Each picture already uploaded
+ * through /api/upload becomes its own case study, titled from the file name and
+ * kept as a draft so nothing half-written reaches the public portfolio.
+ */
+export async function bulkCreateProjects(items: { url: string; title: string }[]): Promise<ActionState> {
+  const session = await requireSession();
+  if (!canEdit(session, "website")) return { error: "You do not have permission to add case studies." };
+  const clean = items
+    .filter((i) => typeof i.url === "string" && i.url.trim() && typeof i.title === "string")
+    .slice(0, 100);
+  if (!clean.length) return { error: "No pictures were uploaded." };
+
+  const last = await prisma.project.aggregate({ _max: { order: true } });
+  let order = (last._max.order ?? 0) + 1;
+  let made = 0;
+  for (const item of clean) {
+    const title = item.title.trim().slice(0, 200) || "Untitled project";
+    const base = slugify(title) || "project";
+    let slug = base;
+    for (let n = 2; await prisma.project.findUnique({ where: { slug }, select: { id: true } }); n++) slug = `${base}-${n}`;
+    await prisma.project.create({
+      data: {
+        title,
+        slug,
+        coverImage: item.url.trim(),
+        gallery: [item.url.trim()],
+        summary: "",
+        challenge: "",
+        solution: "",
+        metaDescription: "",
+        metaKeywords: "",
+        status: "DRAFT",
+        order: order++,
+      },
+    });
+    made++;
+  }
+  await logActivity(session.id, "create", "Project", "bulk", `${made} case studies added by bulk upload`);
+  refresh("/admin/projects", "/portfolio");
+  return { ok: true, message: `${made} draft case ${made === 1 ? "study" : "studies"} added. Fill in the details, then publish.` };
 }

@@ -91,7 +91,7 @@ export function ProjectForm({
                 help="1600 × 1000 px (16:10), at least 1200 × 750. The card crops to this shape; keep any text inside the middle 80% so the edges can be trimmed."
                 className="sm:col-span-2"
               >
-                <ImageInput name="coverImage" defaultValue={project?.coverImage} folder="portfolio" />
+                <ImageInput name="coverImage" defaultValue={project?.coverImage} folder="portfolio" size="1600 × 1000 px (16:10)" />
               </FieldWrap>
             </div>
           </Card>
@@ -107,7 +107,7 @@ export function ProjectForm({
           </Card>
 
           <Card title="Gallery" description="Additional screenshots shown below the write-up.">
-            <GalleryInput name="gallery" defaultValue={strings(project?.gallery)} />
+            <GalleryInput name="gallery" defaultValue={strings(project?.gallery)} size="1600 × 1000 px (16:10)" />
           </Card>
 
           <Card

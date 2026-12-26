@@ -4,9 +4,10 @@ import { useActionState, useState } from "react";
 import { saveSettings, type ActionState } from "@/app/admin/actions/content";
 import { Alert, Card, FieldWrap, SubmitButton, Toggle, inputClass } from "@/components/admin/ui";
 import { ImageInput } from "@/components/admin/ImageInput";
+import { GalleryInput } from "@/components/admin/GalleryInput";
 import { cn } from "@/lib/utils";
 
-type Settings = Record<string, string | boolean | number | Date>;
+type Settings = Record<string, string | boolean | number | Date | unknown[] | null>;
 
 const TABS = [
   { id: "brand", label: "Brand" },
@@ -71,18 +72,30 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         <Card title="Logos" description="The dark logo is used on the navy header and footer.">
           <div className="grid gap-6 sm:grid-cols-2">
             <FieldWrap label="Logo — light backgrounds">
-              <ImageInput name="logoLight" defaultValue={value("logoLight")} folder="brand" />
+              <ImageInput name="logoLight" defaultValue={value("logoLight")} folder="brand" size="600 × 200 px, transparent PNG" />
             </FieldWrap>
             <FieldWrap label="Logo — dark backgrounds">
-              <ImageInput name="logoDark" defaultValue={value("logoDark")} folder="brand" />
+              <ImageInput name="logoDark" defaultValue={value("logoDark")} folder="brand" size="600 × 200 px, transparent PNG" />
             </FieldWrap>
             <FieldWrap label="Compact mark">
-              <ImageInput name="logoMark" defaultValue={value("logoMark")} folder="brand" />
+              <ImageInput name="logoMark" defaultValue={value("logoMark")} folder="brand" size="512 × 512 px, transparent PNG" />
             </FieldWrap>
-            <FieldWrap label="Default social share image" help="1200 × 630 px works best.">
-              <ImageInput name="ogImage" defaultValue={value("ogImage")} folder="brand" />
+            <FieldWrap label="Default social share image">
+              <ImageInput name="ogImage" defaultValue={value("ogImage")} folder="brand" size="1200 × 630 px" />
             </FieldWrap>
           </div>
+        </Card>
+
+        <Card
+          title="Page hero carousel"
+          description="The small slideshow on the right of the banner on About, Services, Blog, Portfolio, Contact and other inner pages. A service can set its own. Empty uses portfolio cover images."
+        >
+          <GalleryInput
+            name="pageHeroImages"
+            defaultValue={Array.isArray(settings.pageHeroImages) ? (settings.pageHeroImages as unknown as string[]) : []}
+            folder="pages"
+            size="1200 × 750 px (16:10)"
+          />
         </Card>
       </div>
 
@@ -95,11 +108,14 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             <FieldWrap label="Secondary email" htmlFor="altEmail">
               <input id="altEmail" name="altEmail" type="email" defaultValue={value("altEmail")} className={inputClass} />
             </FieldWrap>
-            <FieldWrap label="Phone" htmlFor="phone">
+            <FieldWrap label="Primary phone" htmlFor="phone" help="Used in the header, buttons and everywhere a single number is shown.">
               <input id="phone" name="phone" defaultValue={value("phone")} placeholder="+91 98xxxxxxxx" className={inputClass} />
             </FieldWrap>
-            <FieldWrap label="Alternate phone" htmlFor="altPhone">
+            <FieldWrap label="Secondary phone" htmlFor="altPhone">
               <input id="altPhone" name="altPhone" defaultValue={value("altPhone")} className={inputClass} />
+            </FieldWrap>
+            <FieldWrap label="Tertiary phone" htmlFor="thirdPhone" help="Shown in the footer and on the contact page.">
+              <input id="thirdPhone" name="thirdPhone" defaultValue={value("thirdPhone")} className={inputClass} />
             </FieldWrap>
             <FieldWrap label="WhatsApp number" htmlFor="whatsapp" help="Adds the floating WhatsApp button. Include the country code.">
               <input id="whatsapp" name="whatsapp" defaultValue={value("whatsapp")} placeholder="+919812345678" className={inputClass} />
@@ -189,7 +205,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
               <input id="upiId" name="upiId" defaultValue={value("upiId")} placeholder="sahabindia@okhdfcbank" className={inputClass} />
             </FieldWrap>
             <FieldWrap label="UPI QR code" help="A square image reads best. Upload the QR from your payment app.">
-              <ImageInput name="upiQr" defaultValue={value("upiQr")} folder="brand" />
+              <ImageInput name="upiQr" defaultValue={value("upiQr")} folder="brand" size="600 × 600 px (square)" />
             </FieldWrap>
             <FieldWrap
               label="Payment note"
@@ -261,7 +277,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
               className="sm:col-span-2"
               help="Fills the navy panel. Left blank, the brand lockup is shown instead."
             >
-              <ImageInput name="whyImage" defaultValue={value("whyImage")} folder="home" />
+              <ImageInput name="whyImage" defaultValue={value("whyImage")} folder="home" size="1024 × 768 px (4:3)" />
             </FieldWrap>
           </div>
         </Card>

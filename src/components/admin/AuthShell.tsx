@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { getSettings } from "@/lib/queries";
 
 /**
@@ -46,14 +47,16 @@ export async function AuthShell({
             align-items:stretch would pull the image to the panel's full width
             and squash the lockup flat.
           */}
-          <Image
-            src={settings.logoDark}
-            alt={settings.siteName}
-            width={1024}
-            height={512}
-            priority
-            className="h-24 w-auto self-start"
-          />
+          <Link href="/" title={`${settings.siteName} home page`} className="self-start rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-400">
+            <Image
+              src={settings.logoDark}
+              alt={`${settings.siteName} home page`}
+              width={1024}
+              height={512}
+              priority
+              className="h-24 w-auto"
+            />
+          </Link>
           <div>
             <h1 className="font-display text-4xl leading-tight text-white">
               Your website,
@@ -73,14 +76,16 @@ export async function AuthShell({
       {/* Form panel */}
       <div className="flex items-center justify-center bg-white px-6 py-16">
         <div className="w-full max-w-sm">
-          <Image
-            src={settings.logoLight}
-            alt={settings.siteName}
-            width={1024}
-            height={512}
-            priority
-            className="mx-auto h-24 w-auto lg:hidden"
-          />
+          <Link href="/" title={`${settings.siteName} home page`} className="mx-auto block w-fit lg:hidden">
+            <Image
+              src={settings.logoLight}
+              alt={`${settings.siteName} home page`}
+              width={1024}
+              height={512}
+              priority
+              className="h-24 w-auto"
+            />
+          </Link>
           <h2 className="mt-8 text-2xl font-semibold text-navy-900 lg:mt-0">{title}</h2>
           <p className="mt-2 text-sm text-slate-500">{subtitle}</p>
           {children}

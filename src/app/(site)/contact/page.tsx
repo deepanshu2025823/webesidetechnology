@@ -43,6 +43,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 
   const channels = [
     settings.phone && { icon: Phone, label: "Call us", value: settings.phone, href: `tel:${settings.phone.replace(/[^\d+]/g, "")}` },
+    settings.altPhone && { icon: Phone, label: "Also call", value: settings.altPhone, href: `tel:${settings.altPhone.replace(/[^\d+]/g, "")}` },
+    settings.thirdPhone && { icon: Phone, label: "Or call", value: settings.thirdPhone, href: `tel:${settings.thirdPhone.replace(/[^\d+]/g, "")}` },
     settings.whatsapp && {
       icon: MessageCircle,
       label: "WhatsApp",

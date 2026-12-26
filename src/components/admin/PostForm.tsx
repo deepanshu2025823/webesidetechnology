@@ -69,7 +69,7 @@ export function PostForm({
                 label="Cover image"
                 help="1600 × 900 px (16:9), at least 1200 × 675. Cards and the article show it at exactly this shape."
               >
-                <ImageInput name="coverImage" defaultValue={post?.coverImage} folder="blog" />
+                <ImageInput name="coverImage" defaultValue={post?.coverImage} folder="blog" size="1600 × 900 px (16:9)" />
               </FieldWrap>
             </div>
           </Card>

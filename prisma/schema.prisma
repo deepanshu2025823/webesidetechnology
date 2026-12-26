@@ -153,6 +153,8 @@ model SiteSettings {
   altEmail    String  @default("") @db.VarChar(190)
   phone       String  @default("") @db.VarChar(60)
   altPhone    String  @default("") @db.VarChar(60)
+  /// Third number, shown in the footer and on the contact page after the other two.
+  thirdPhone  String  @default("") @db.VarChar(60)
   whatsapp    String  @default("") @db.VarChar(60)
   addressLine String  @default("") @db.VarChar(300)
   city        String  @default("") @db.VarChar(120)
@@ -196,6 +198,10 @@ model SiteSettings {
   whyImage   String @default("") @db.VarChar(500)
   whyCtaLabel String @default("More about us") @db.VarChar(120)
   whyCtaUrl   String @default("/about") @db.VarChar(300)
+
+  /// string[] - pictures for the small carousel on the right of every inner
+  /// page's hero (about, services, blog...). A service can set its own.
+  pageHeroImages Json?
 
   /// Home-page video carousel.
   videoEnabled  Boolean @default(true)
@@ -271,6 +277,8 @@ model Service {
   shortDescription String @db.Text
   icon             String        @default("Sparkles") @db.VarChar(60)
   coverImage       String?       @db.VarChar(500)
+  /// string[] - this service's own hero carousel; empty uses the site-wide one.
+  heroImages       Json?
   heroTitle        String        @default("") @db.VarChar(240)
   heroSubtitle     String @db.Text
   content          String @db.LongText

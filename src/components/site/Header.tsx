@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Phone, X } from "lucide-react";
@@ -41,6 +41,11 @@ export function Header({
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  // Desktop dropdown opened by a tap or click. Hover alone never reaches a
+  // touch screen — "Tab me menu drop down nhi chal rha" — and iPad Safari does
+  // not focus a tapped button, so focus-within could not open it either.
+  const [dropdown, setDropdown] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
   const [lastPath, setLastPath] = useState(pathname);
 
   // Navigating closes the drawer. Adjusting state during render is the pattern
@@ -49,7 +54,25 @@ export function Header({
     setLastPath(pathname);
     setOpen(false);
     setOpenGroup(null);
+    setDropdown(null);
   }
+
+  // A tap anywhere else, or Escape, closes a dropdown opened by a tap.
+  useEffect(() => {
+    if (!dropdown) return;
+    const onDown = (e: PointerEvent) => {
+      if (!navRef.current?.contains(e.target as Node)) setDropdown(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDropdown(null);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [dropdown]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -80,7 +103,7 @@ export function Header({
         <div className={cn("flex items-center justify-between transition-all", scrolled ? "h-16" : "h-20")}>
           <Logo src={logo} siteName={siteName} height={scrolled ? 40 : 50} priority />
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav ref={navRef} className="hidden items-center gap-1 lg:flex" aria-label="Primary">
             {nav.map((item) =>
               item.children.length ? (
                 <div key={item.id} className="group relative">
@@ -90,15 +113,18 @@ export function Header({
                       "flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-colors",
                       isActive(item.url) ? "text-gold-300" : "text-navy-100 hover:text-gold-300",
                     )}
-                    aria-expanded={false}
+                    aria-expanded={dropdown === item.id}
+                    aria-haspopup="true"
+                    onClick={() => setDropdown((cur) => (cur === item.id ? null : item.id))}
                   >
                     {item.label}
-                    <ChevronDown className="size-4 transition-transform group-hover:rotate-180" aria-hidden />
+                    <ChevronDown className={cn("size-4 transition-transform group-hover:rotate-180", dropdown === item.id && "rotate-180")} aria-hidden />
                   </button>
                   <div
                     className={cn(
                       "invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100",
                       !(isServices(item) && serviceMenu.length) && "w-64",
+                      dropdown === item.id && "visible opacity-100",
                     )}
                   >
                     {isServices(item) && serviceMenu.length ? (

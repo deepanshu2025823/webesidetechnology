@@ -33,6 +33,8 @@ export type Field = {
   inList?: boolean;
   defaultValue?: string | number | boolean;
   colSpan?: 1 | 2;
+  /** Image fields: the size to upload at, shown under the field. */
+  size?: string;
 };
 
 export type Collection = {
@@ -89,7 +91,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "eyebrow", label: "Eyebrow", type: "text", placeholder: "Full-service digital partner", colSpan: 2 },
       { name: "title", label: "Headline", type: "text", required: true, colSpan: 2, inList: true },
       { name: "subtitle", label: "Sub-headline", type: "textarea", colSpan: 2 },
-      { name: "image", label: "Background image", type: "image", colSpan: 2, help: "Optional. Falls back to the brand mark." },
+      { name: "image", label: "Background image", type: "image", colSpan: 2, help: "Optional. Falls back to the brand mark.", size: "1200 × 960 px (5:4)" },
       { name: "ctaLabel", label: "Primary button text", type: "text", placeholder: "Book a free consultation" },
       { name: "ctaUrl", label: "Primary button link", type: "url", placeholder: "/contact" },
       { name: "altLabel", label: "Secondary button text", type: "text", placeholder: "Our services" },
@@ -127,6 +129,7 @@ export const COLLECTIONS: Record<string, Collection> = {
         type: "image",
         colSpan: 2,
         help: "Optional. YouTube and Vimeo supply their own poster if this is left blank.",
+        size: "1080 × 1920 px for reels, 1280 × 720 px for wide videos",
       },
       ACTIVE_FIELD,
       ORDER_FIELD,
@@ -172,6 +175,7 @@ export const COLLECTIONS: Record<string, Collection> = {
         colSpan: 2,
         inList: true,
         help: "Optional. Give any one step a picture and the whole row switches from icons to pictures — a step left without one falls back to its icon.",
+        size: "1200 × 900 px (4:3)",
       },
       ACTIVE_FIELD,
       ORDER_FIELD,
@@ -216,7 +220,7 @@ export const COLLECTIONS: Record<string, Collection> = {
         colSpan: 2,
         help: "Optional. Keep it short — it sits under the name on a small card.",
       },
-      { name: "image", label: "Picture", type: "image", help: "Landscape, about 3:2. The icon shows as a badge on it." },
+      { name: "image", label: "Picture", type: "image", help: "Landscape, about 3:2. The icon shows as a badge on it.", size: "1200 × 800 px (3:2)" },
       { name: "icon", label: "Icon", type: "icon", defaultValue: "Building2" },
       ACTIVE_FIELD,
       ORDER_FIELD,
@@ -239,7 +243,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "subtitle", label: "Sub-line", type: "textarea", colSpan: 2 },
       { name: "ctaLabel", label: "Button text", type: "text", placeholder: "Get started" },
       { name: "ctaUrl", label: "Button link", type: "text", placeholder: "/services/shopify-ecommerce-website" },
-      { name: "image", label: "Picture (optional)", type: "image", help: "Designed banner artwork, or a photo shown behind the text. 1600 x 600 px." },
+      { name: "image", label: "Picture (optional)", type: "image", help: "Designed banner artwork, or a photo shown behind the text.", size: "1600 × 600 px" },
       {
         name: "theme",
         label: "Colours",
@@ -290,7 +294,7 @@ export const COLLECTIONS: Record<string, Collection> = {
     fields: [
       { name: "title", label: "Festival", type: "text", required: true, inList: true, placeholder: "Happy Diwali" },
       { name: "caption", label: "Caption", type: "textarea", colSpan: 2 },
-      { name: "image", label: "Creative", type: "image", required: true },
+      { name: "image", label: "Creative", type: "image", required: true, size: "1080 × 1350 px (4:5)" },
       { name: "date", label: "Date", type: "date" },
       ACTIVE_FIELD,
       ORDER_FIELD,
@@ -350,7 +354,7 @@ export const COLLECTIONS: Record<string, Collection> = {
         ],
       },
       { name: "delaySeconds", label: "Appears after (seconds)", type: "number", defaultValue: 6 },
-      { name: "image", label: "Picture (optional)", type: "image", help: "Landscape, about 2:1." },
+      { name: "image", label: "Picture (optional)", type: "image", help: "Landscape, about 2:1.", size: "1200 × 600 px (2:1)" },
       ACTIVE_FIELD,
       ORDER_FIELD,
     ],
@@ -432,7 +436,7 @@ export const COLLECTIONS: Record<string, Collection> = {
         defaultValue: 5,
         options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} star${n > 1 ? "s" : ""}` })),
       },
-      { name: "avatar", label: "Photo", type: "image", colSpan: 2 },
+      { name: "avatar", label: "Photo", type: "image", colSpan: 2, size: "400 × 400 px (square)" },
       { name: "isFeatured", label: "Feature on home page", type: "boolean", defaultValue: false },
       ACTIVE_FIELD,
       ORDER_FIELD,
@@ -450,7 +454,7 @@ export const COLLECTIONS: Record<string, Collection> = {
     sortable: true,
     fields: [
       { name: "name", label: "Client name", type: "text", required: true, inList: true },
-      { name: "logo", label: "Logo", type: "image", required: true, colSpan: 2, help: "Transparent PNG or SVG works best." },
+      { name: "logo", label: "Logo", type: "image", required: true, colSpan: 2, help: "Transparent PNG or SVG works best.", size: "400 × 200 px" },
       { name: "websiteUrl", label: "Website", type: "url", colSpan: 2 },
       ACTIVE_FIELD,
       ORDER_FIELD,
@@ -488,7 +492,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "name", label: "Name", type: "text", required: true, inList: true },
       { name: "role", label: "Designation", type: "text", required: true, inList: true },
       { name: "bio", label: "Short bio", type: "textarea", colSpan: 2 },
-      { name: "photo", label: "Photo", type: "image", colSpan: 2 },
+      { name: "photo", label: "Photo", type: "image", colSpan: 2, size: "800 × 800 px (square)" },
       { name: "linkedin", label: "LinkedIn URL", type: "url" },
       { name: "email", label: "Email", type: "email" },
       ACTIVE_FIELD,

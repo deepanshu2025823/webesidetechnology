@@ -5,6 +5,7 @@ import { saveService, type ActionState } from "@/app/admin/actions/content";
 import { Alert, Card, FieldWrap, SubmitButton, Toggle, inputClass } from "@/components/admin/ui";
 import { RichText } from "@/components/admin/RichText";
 import { ImageInput } from "@/components/admin/ImageInput";
+import { GalleryInput } from "@/components/admin/GalleryInput";
 import { IconInput } from "@/components/admin/IconInput";
 import { Repeater } from "@/components/admin/Repeater";
 import { TagListInput } from "@/components/admin/TagListInput";
@@ -20,6 +21,7 @@ type ServiceValue = {
   shortDescription: string;
   icon: string;
   coverImage: string | null;
+  heroImages?: unknown;
   heroTitle: string;
   heroSubtitle: string;
   content: string;
@@ -116,7 +118,13 @@ export function ServiceForm({
                 <textarea id="heroSubtitle" name="heroSubtitle" rows={2} defaultValue={service?.heroSubtitle} className={inputClass} />
               </FieldWrap>
               <FieldWrap label="Banner image" help="Used as the hero background and the social share image.">
-                <ImageInput name="coverImage" defaultValue={service?.coverImage} folder="services" />
+                <ImageInput name="coverImage" defaultValue={service?.coverImage} folder="services" size="1920 × 1080 px (16:9)" />
+              </FieldWrap>
+              <FieldWrap
+                label="Hero carousel"
+                help="The small slideshow on the right of the banner. Leave empty to use the site-wide carousel from Settings → Brand."
+              >
+                <GalleryInput name="heroImages" defaultValue={strings(service?.heroImages)} folder="services" size="1200 × 750 px (16:10)" />
               </FieldWrap>
             </div>
           </Card>

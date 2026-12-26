@@ -65,7 +65,7 @@ export function PageForm({ page }: { page?: PageValue }) {
               </FieldWrap>
 
               <FieldWrap label="Hero background image">
-                <ImageInput name="heroImage" defaultValue={page?.heroImage} folder="pages" />
+                <ImageInput name="heroImage" defaultValue={page?.heroImage} folder="pages" size="1920 × 600 px (hero banner)" />
               </FieldWrap>
             </div>
           </Card>

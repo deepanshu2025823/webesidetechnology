@@ -333,7 +333,7 @@ function CollectionForm({
                   ))}
                 </select>
               ) : field.type === "image" ? (
-                <ImageInput name={field.name} defaultValue={String(value ?? "")} folder={collection.slug} />
+                <ImageInput name={field.name} defaultValue={String(value ?? "")} folder={collection.slug} size={field.size} />
               ) : field.type === "file" ? (
                 <FileInput name={field.name} defaultValue={String(value ?? "")} folder={collection.slug} />
               ) : field.type === "taglist" ? (

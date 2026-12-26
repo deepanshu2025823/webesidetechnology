@@ -3,9 +3,21 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { ImagePlus, Loader2, X } from "lucide-react";
+import { ImageSizeHint } from "@/components/admin/ImageInput";
 
 /** Multi-image picker serialised to a hidden JSON input. */
-export function GalleryInput({ name, defaultValue = [] }: { name: string; defaultValue?: string[] }) {
+export function GalleryInput({
+  name,
+  defaultValue = [],
+  size,
+  folder = "portfolio",
+}: {
+  name: string;
+  defaultValue?: string[];
+  /** Recommended upload size, e.g. "1600 × 1000 px", shown under the field. */
+  size?: string;
+  folder?: string;
+}) {
   const [urls, setUrls] = useState<string[]>(Array.isArray(defaultValue) ? defaultValue : []);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -15,7 +27,7 @@ export function GalleryInput({ name, defaultValue = [] }: { name: string; defaul
     for (const file of Array.from(files)) {
       const body = new FormData();
       body.append("file", file);
-      body.append("folder", "portfolio");
+      body.append("folder", folder);
       const res = await fetch("/api/upload", { method: "POST", body });
       const data = await res.json();
       if (res.ok && data.url) setUrls((prev) => [...prev, data.url]);
@@ -54,6 +66,7 @@ export function GalleryInput({ name, defaultValue = [] }: { name: string; defaul
         {busy ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
         {busy ? "Uploading…" : "Add images"}
       </button>
+      {size ? <ImageSizeHint size={size} /> : null}
 
       <input
         ref={fileRef}

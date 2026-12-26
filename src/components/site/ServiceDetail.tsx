@@ -101,6 +101,7 @@ export async function ServiceDetail({ slug }: { slug: string }) {
           { name: service.title, path: servicePath(service.slug) },
         ]}
         image={service.coverImage}
+        slides={service.heroImages}
       />
 
       <section className="py-16 sm:py-20">
